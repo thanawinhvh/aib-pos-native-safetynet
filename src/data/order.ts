@@ -1,4 +1,4 @@
-import { apiPatch, apiPost } from '@/api/client';
+import { apiGet, apiPatch, apiPost } from '@/api/client';
 
 export type OrderLine = {
   id: string;
@@ -58,6 +58,32 @@ export type PayBillResponse = {
   ok: boolean;
   bill: { bill_id: string; table: string; total: number; customer_name: string; method: string };
 };
+
+export type BillSummary = {
+  id: string;
+  table_no: string;
+  status: string;
+  total: number;
+  created_at: string;
+};
+
+export function listBills(): Promise<BillSummary[]> {
+  return apiGet<BillSummary[]>('/api/bills');
+}
+
+export type OrderRow = {
+  id: string;
+  bill_id: string;
+  item_name: string;
+  quantity: number;
+  unit_price: number;
+  status: string;
+  notes: string;
+};
+
+export function listOrders(billId: string): Promise<OrderRow[]> {
+  return apiGet<OrderRow[]>(`/api/orders?bill_id=${billId}`);
+}
 
 // Absolute quantity — the backend adjusts the bill total by the delta itself.
 // quantity 0 voids the line server-side.

@@ -11,6 +11,8 @@ import { fetchCategories, fetchMenu, MenuCategory, MenuItem } from '@/data/menu'
 import {
   addOrderItem,
   computeTotals,
+  listBills,
+  listOrders,
   openBill,
   OrderLine,
   payBill,
@@ -70,6 +72,39 @@ export default function PosScreen() {
       cancelled = true;
     };
   }, [reloadToken]);
+
+  // Resume an open bill for the current table (e.g. after an app reload, or
+  // when switching to a table that already ordered) so the cart matches what
+  // the kitchen already has — otherwise Pay would close the real bill at a
+  // higher total than the screen shows.
+  useEffect(() => {
+    if (billId || orderLines.length > 0) return;
+    let cancelled = false;
+    async function resume() {
+      const bills = await listBills().catch(() => []);
+      const open = bills.find((b) => b.table_no === tableNo && b.status === 'open');
+      if (!open || cancelled) return;
+      const rows = await listOrders(open.id).catch(() => []);
+      if (cancelled || rows.length === 0) return;
+      setBillId(open.id);
+      setOrderLines(
+        rows.map((r) => ({
+          id: r.id,
+          name: r.item_name,
+          unitPrice: r.unit_price / 100,
+          qty: r.quantity,
+          modifiers: r.notes ? [r.notes] : [],
+        }))
+      );
+      setSentLines(
+        Object.fromEntries(rows.map((r) => [r.id, { orderId: r.id, qty: r.quantity }]))
+      );
+    }
+    resume();
+    return () => {
+      cancelled = true;
+    };
+  }, [tableNo, billId, orderLines.length]);
 
   const railCategories = useMemo<MenuCategory[]>(
     () => [
