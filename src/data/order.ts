@@ -1,3 +1,5 @@
+import { apiPost } from '@/api/client';
+
 export type OrderLine = {
   id: string;
   name: string;
@@ -30,4 +32,37 @@ export function computeTotals(lines: OrderLine[]): {
     tax: taxCents / 100,
     total: totalCents / 100,
   };
+}
+
+// ── aib_v2 order/bill API — prices below are satang (integer), not baht ────
+
+export type OpenBillResponse = {
+  ok: boolean;
+  bill: { bill_id: string; table: string; customer_name: string; total: number; reused?: boolean };
+};
+
+export function openBill(tableNo: string): Promise<OpenBillResponse> {
+  return apiPost<OpenBillResponse>('/api/bills', { table_no: tableNo, customer_name: '' });
+}
+
+export type AddOrderItemResponse = { ok: boolean; order_id: string; bill_id: string };
+
+export function addOrderItem(
+  billId: string,
+  item: { item_name: string; quantity: number; unit_price: number }
+): Promise<AddOrderItemResponse> {
+  return apiPost<AddOrderItemResponse>('/api/orders', { bill_id: billId, route: 'kitchen', ...item });
+}
+
+export type PayBillResponse = {
+  ok: boolean;
+  bill: { bill_id: string; table: string; total: number; customer_name: string; method: string };
+};
+
+export function payBill(billId: string, amountSatang: number): Promise<PayBillResponse> {
+  return apiPost<PayBillResponse>(`/api/bills/${billId}/pay`, { method: 'cash', amount: amountSatang });
+}
+
+export function printReceipt(billId: string): Promise<unknown> {
+  return apiPost(`/api/printer/receipt/${billId}`, {});
 }

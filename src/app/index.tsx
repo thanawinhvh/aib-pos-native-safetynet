@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { FlatList, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Alert, FlatList, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { CategoryRail } from '@/components/pos/category-rail';
 import { SearchIcon } from '@/components/pos/icons';
@@ -8,7 +8,7 @@ import { MenuCard } from '@/components/pos/menu-card';
 import { OrderPanel } from '@/components/pos/order-panel';
 import { PosColors } from '@/constants/theme';
 import { fetchCategories, fetchMenu, MenuCategory, MenuItem } from '@/data/menu';
-import { OrderLine } from '@/data/order';
+import { addOrderItem, computeTotals, openBill, OrderLine, payBill, printReceipt } from '@/data/order';
 import { SupportedLanguage } from '@/i18n';
 
 const TABLE_NUMBER = 12;
@@ -25,6 +25,9 @@ export default function PosScreen() {
   const [activeCategory, setActiveCategory] = useState<string>(ALL_CATEGORY_ID);
   const [searchQuery, setSearchQuery] = useState('');
   const [orderLines, setOrderLines] = useState<OrderLine[]>([]);
+  const [billId, setBillId] = useState<string | null>(null);
+  const [submittedQty, setSubmittedQty] = useState<Record<string, number>>({});
+  const [busy, setBusy] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -113,6 +116,65 @@ export default function PosScreen() {
     );
   };
 
+  // ponytail: no shift-open UI yet — a shift must already be open server-side
+  // (POST /api/shifts/open) or this 403s with a real "open a shift" message,
+  // surfaced via the error alert below rather than silently auto-opening one.
+  const ensureBill = async (): Promise<string> => {
+    if (billId) return billId;
+    const { bill } = await openBill(String(TABLE_NUMBER));
+    setBillId(bill.bill_id);
+    return bill.bill_id;
+  };
+
+  // Only submits the qty *not yet sent* per line, so pressing Send/Pay again
+  // after adding more items doesn't re-submit what's already in the kitchen.
+  const submitPendingItems = async (bid: string) => {
+    for (const line of orderLines) {
+      const already = submittedQty[line.id] ?? 0;
+      const delta = line.qty - already;
+      if (delta > 0) {
+        await addOrderItem(bid, {
+          item_name: line.name,
+          quantity: delta,
+          unit_price: Math.round(line.unitPrice * 100),
+        });
+        setSubmittedQty((current) => ({ ...current, [line.id]: line.qty }));
+      }
+    }
+  };
+
+  const handleSendToKitchen = async () => {
+    setBusy(true);
+    try {
+      const bid = await ensureBill();
+      await submitPendingItems(bid);
+      Alert.alert(t('alerts.sentToKitchenTitle'), t('alerts.sentToKitchenMessage'));
+    } catch (e) {
+      Alert.alert(t('alerts.errorTitle'), e instanceof Error ? e.message : String(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handlePay = async () => {
+    setBusy(true);
+    try {
+      const bid = await ensureBill();
+      await submitPendingItems(bid);
+      const { total } = computeTotals(orderLines);
+      await payBill(bid, Math.round(total * 100));
+      await printReceipt(bid).catch(() => {}); // best-effort — printing needs a local print bridge
+      Alert.alert(t('alerts.paymentCompleteTitle'), t('alerts.paymentCompleteMessage'));
+      setOrderLines([]);
+      setBillId(null);
+      setSubmittedQty({});
+    } catch (e) {
+      Alert.alert(t('alerts.errorTitle'), e instanceof Error ? e.message : String(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+
   return (
     <View style={styles.screen}>
       <CategoryRail categories={railCategories} active={activeCategory} onSelect={setActiveCategory} />
@@ -168,6 +230,9 @@ export default function PosScreen() {
         tableNumber={TABLE_NUMBER}
         onIncrement={handleIncrement}
         onDecrement={handleDecrement}
+        onSendToKitchen={handleSendToKitchen}
+        onPay={handlePay}
+        busy={busy}
       />
     </View>
   );

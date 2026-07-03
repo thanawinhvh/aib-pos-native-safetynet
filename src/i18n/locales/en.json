@@ -37,6 +37,7 @@
     "sentToKitchenTitle": "Sent to kitchen",
     "sentToKitchenMessage": "The order has been sent to the kitchen.",
     "paymentCompleteTitle": "Payment complete",
-    "paymentCompleteMessage": "Receipt printed and payment processed."
+    "paymentCompleteMessage": "Receipt printed and payment processed.",
+    "errorTitle": "Something went wrong"
   }
 }

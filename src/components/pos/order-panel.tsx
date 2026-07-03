@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import {
   CheckIcon,
@@ -17,21 +17,32 @@ type OrderPanelProps = {
   tableNumber: number;
   onIncrement: (id: string) => void;
   onDecrement: (id: string) => void;
+  onSendToKitchen: () => void;
+  onPay: () => void;
+  busy?: boolean;
 };
 
-export function OrderPanel({ lines, tableNumber, onIncrement, onDecrement }: OrderPanelProps) {
+export function OrderPanel({
+  lines,
+  tableNumber,
+  onIncrement,
+  onDecrement,
+  onSendToKitchen,
+  onPay,
+  busy = false,
+}: OrderPanelProps) {
   const { t } = useTranslation();
   const { subtotal, tax, total } = computeTotals(lines);
-  const hasLines = lines.length > 0;
+  const hasLines = lines.length > 0 && !busy;
 
   const handleSendToKitchen = () => {
     if (!hasLines) return;
-    Alert.alert(t('alerts.sentToKitchenTitle'), t('alerts.sentToKitchenMessage'));
+    onSendToKitchen();
   };
 
   const handlePay = () => {
     if (!hasLines) return;
-    Alert.alert(t('alerts.paymentCompleteTitle'), t('alerts.paymentCompleteMessage'));
+    onPay();
   };
 
   return (

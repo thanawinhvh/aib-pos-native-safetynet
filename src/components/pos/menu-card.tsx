@@ -2,6 +2,7 @@ import { Image } from 'expo-image';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { resolveApiUrl } from '@/api/client';
 import { PencilIcon } from '@/components/pos/icons';
 import { PosColors } from '@/constants/theme';
 import { MenuItem } from '@/data/menu';
@@ -32,7 +33,11 @@ export function MenuCard({ item, onAdd, onEditPrice = () => {} }: MenuCardProps)
         style={({ pressed }) => [styles.pressable, pressed && styles.pressed]}>
         <View style={styles.imageArea}>
           {item.image_url ? (
-            <Image source={{ uri: item.image_url }} style={StyleSheet.absoluteFill} contentFit="cover" />
+            <Image
+              source={{ uri: resolveApiUrl(item.image_url) }}
+              style={StyleSheet.absoluteFill}
+              contentFit="cover"
+            />
           ) : null}
           {isFeatured && (
             <View style={styles.chefPickPill}>

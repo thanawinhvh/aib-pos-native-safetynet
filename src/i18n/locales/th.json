@@ -37,6 +37,7 @@
     "sentToKitchenTitle": "ส่งเข้าครัวแล้ว",
     "sentToKitchenMessage": "ออเดอร์ถูกส่งไปยังครัวเรียบร้อยแล้ว",
     "paymentCompleteTitle": "ชำระเงินเรียบร้อย",
-    "paymentCompleteMessage": "พิมพ์ใบเสร็จและดำเนินการชำระเงินเรียบร้อยแล้ว"
+    "paymentCompleteMessage": "พิมพ์ใบเสร็จและดำเนินการชำระเงินเรียบร้อยแล้ว",
+    "errorTitle": "เกิดข้อผิดพลาด"
   }
 }
