@@ -9,6 +9,7 @@ import { OrderPanel } from '@/components/pos/order-panel';
 import { PosColors } from '@/constants/theme';
 import { fetchCategories, fetchMenu, MenuCategory, MenuItem } from '@/data/menu';
 import { addOrderItem, computeTotals, openBill, OrderLine, payBill, printReceipt } from '@/data/order';
+import { getCurrentShift, openShift, Shift } from '@/data/shift';
 import { SupportedLanguage } from '@/i18n';
 
 const TABLE_NUMBER = 12;
@@ -28,6 +29,9 @@ export default function PosScreen() {
   const [billId, setBillId] = useState<string | null>(null);
   const [submittedQty, setSubmittedQty] = useState<Record<string, number>>({});
   const [busy, setBusy] = useState(false);
+  const [shift, setShift] = useState<Shift | null>(null);
+  const [staffName, setStaffName] = useState('');
+  const [openingCash, setOpeningCash] = useState('');
 
   useEffect(() => {
     let cancelled = false;
@@ -35,10 +39,15 @@ export default function PosScreen() {
       setLoading(true);
       setError(false);
       try {
-        const [menuData, categoryData] = await Promise.all([fetchMenu(), fetchCategories()]);
+        const [menuData, categoryData, currentShift] = await Promise.all([
+          fetchMenu(),
+          fetchCategories(),
+          getCurrentShift(),
+        ]);
         if (cancelled) return;
         setMenu(menuData);
         setCategories(categoryData);
+        setShift(currentShift);
       } catch {
         if (!cancelled) setError(true);
       } finally {
@@ -116,9 +125,25 @@ export default function PosScreen() {
     );
   };
 
-  // ponytail: no shift-open UI yet — a shift must already be open server-side
-  // (POST /api/shifts/open) or this 403s with a real "open a shift" message,
-  // surfaced via the error alert below rather than silently auto-opening one.
+  const handleOpenShift = async () => {
+    setBusy(true);
+    try {
+      const cashSatang = Math.round((parseFloat(openingCash) || 0) * 100);
+      const opened = await openShift(staffName.trim(), cashSatang);
+      setShift(opened);
+    } catch (e) {
+      // 409 = a shift was opened elsewhere in the meantime — adopt it.
+      const current = await getCurrentShift().catch(() => null);
+      if (current) {
+        setShift(current);
+      } else {
+        Alert.alert(t('alerts.errorTitle'), e instanceof Error ? e.message : String(e));
+      }
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const ensureBill = async (): Promise<string> => {
     if (billId) return billId;
     const { bill } = await openBill(String(TABLE_NUMBER));
@@ -234,6 +259,38 @@ export default function PosScreen() {
         onPay={handlePay}
         busy={busy}
       />
+
+      {!loading && !error && !shift ? (
+        <View style={styles.shiftOverlay}>
+          <View style={styles.shiftCard}>
+            <Text style={styles.shiftTitle}>{t('shift.openTitle')}</Text>
+            <TextInput
+              value={staffName}
+              onChangeText={setStaffName}
+              placeholder={t('shift.staffName')}
+              placeholderTextColor={PosColors.textSecondary}
+              style={styles.shiftInput}
+            />
+            <TextInput
+              value={openingCash}
+              onChangeText={setOpeningCash}
+              placeholder={t('shift.openingCash')}
+              placeholderTextColor={PosColors.textSecondary}
+              keyboardType="numeric"
+              style={styles.shiftInput}
+            />
+            <Pressable
+              accessibilityRole="button"
+              disabled={!staffName.trim() || busy}
+              onPress={handleOpenShift}
+              style={[styles.shiftButton, (!staffName.trim() || busy) && styles.shiftButtonDisabled]}>
+              <Text style={styles.shiftButtonText}>
+                {busy ? t('shift.opening') : t('shift.openButton')}
+              </Text>
+            </Pressable>
+          </View>
+        </View>
+      ) : null}
     </View>
   );
 }
@@ -308,5 +365,57 @@ const styles = StyleSheet.create({
     color: PosColors.text,
     fontSize: 14,
     fontWeight: '700',
+  },
+  shiftOverlay: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: 'rgba(6,8,16,0.75)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  shiftCard: {
+    width: 340,
+    backgroundColor: PosColors.surface,
+    borderWidth: 1,
+    borderColor: PosColors.border,
+    borderRadius: 20,
+    padding: 24,
+    gap: 12,
+  },
+  shiftTitle: {
+    color: PosColors.text,
+    fontSize: 18,
+    fontWeight: '800',
+    marginBottom: 4,
+  },
+  shiftInput: {
+    backgroundColor: PosColors.surfaceElevated,
+    borderWidth: 1,
+    borderColor: PosColors.border,
+    borderRadius: 12,
+    paddingHorizontal: 14,
+    height: 44,
+    color: PosColors.text,
+    fontSize: 14,
+  },
+  shiftButton: {
+    height: 48,
+    borderRadius: 14,
+    backgroundColor: PosColors.green,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: 4,
+  },
+  shiftButtonDisabled: {
+    opacity: 0.4,
+  },
+  shiftButtonText: {
+    color: PosColors.background,
+    fontSize: 14,
+    fontWeight: '800',
+    letterSpacing: 0.5,
   },
 });

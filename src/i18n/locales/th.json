@@ -33,6 +33,13 @@
     "modifierMediumRare": "สุกปานกลาง",
     "modifierNoSalt": "ไม่ใส่เกลือ"
   },
+  "shift": {
+    "openTitle": "เปิดกะก่อนเริ่มขาย",
+    "staffName": "ชื่อพนักงาน",
+    "openingCash": "เงินสดตั้งต้น (บาท)",
+    "openButton": "เปิดกะ",
+    "opening": "กำลังเปิดกะ..."
+  },
   "alerts": {
     "sentToKitchenTitle": "ส่งเข้าครัวแล้ว",
     "sentToKitchenMessage": "ออเดอร์ถูกส่งไปยังครัวเรียบร้อยแล้ว",

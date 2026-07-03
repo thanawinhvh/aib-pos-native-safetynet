@@ -33,6 +33,13 @@
     "modifierMediumRare": "Medium Rare",
     "modifierNoSalt": "No salt"
   },
+  "shift": {
+    "openTitle": "Open a shift to start selling",
+    "staffName": "Staff name",
+    "openingCash": "Opening cash (THB)",
+    "openButton": "OPEN SHIFT",
+    "opening": "Opening..."
+  },
   "alerts": {
     "sentToKitchenTitle": "Sent to kitchen",
     "sentToKitchenMessage": "The order has been sent to the kitchen.",
