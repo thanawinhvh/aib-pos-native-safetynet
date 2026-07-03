@@ -10,7 +10,8 @@
     "decreaseQuantity": "Decrease quantity of {{name}}",
     "increaseQuantity": "Increase quantity of {{name}}",
     "sendToKitchen": "Send to kitchen",
-    "payAndPrint": "Pay and print receipt"
+    "payAndPrint": "Pay and print receipt",
+    "changeTable": "Change table"
   },
   "menu": {
     "all": "All",

@@ -12,7 +12,7 @@ import { addOrderItem, computeTotals, openBill, OrderLine, payBill, printReceipt
 import { getCurrentShift, openShift, Shift } from '@/data/shift';
 import { SupportedLanguage } from '@/i18n';
 
-const TABLE_NUMBER = 12;
+const DEFAULT_TABLE_NO = '12';
 const ALL_CATEGORY_ID = 'all';
 
 export default function PosScreen() {
@@ -27,6 +27,7 @@ export default function PosScreen() {
   const [searchQuery, setSearchQuery] = useState('');
   const [orderLines, setOrderLines] = useState<OrderLine[]>([]);
   const [billId, setBillId] = useState<string | null>(null);
+  const [tableNo, setTableNo] = useState(DEFAULT_TABLE_NO);
   const [submittedQty, setSubmittedQty] = useState<Record<string, number>>({});
   const [busy, setBusy] = useState(false);
   const [shift, setShift] = useState<Shift | null>(null);
@@ -146,7 +147,7 @@ export default function PosScreen() {
 
   const ensureBill = async (): Promise<string> => {
     if (billId) return billId;
-    const { bill } = await openBill(String(TABLE_NUMBER));
+    const { bill } = await openBill(tableNo);
     setBillId(bill.bill_id);
     return bill.bill_id;
   };
@@ -252,7 +253,9 @@ export default function PosScreen() {
 
       <OrderPanel
         lines={orderLines}
-        tableNumber={TABLE_NUMBER}
+        tableNo={tableNo}
+        onChangeTable={setTableNo}
+        tableLocked={billId !== null}
         onIncrement={handleIncrement}
         onDecrement={handleDecrement}
         onSendToKitchen={handleSendToKitchen}

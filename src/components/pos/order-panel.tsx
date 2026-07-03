@@ -1,5 +1,6 @@
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import {
   CheckIcon,
@@ -14,7 +15,11 @@ import { computeTotals, lineTotal, OrderLine } from '@/data/order';
 
 type OrderPanelProps = {
   lines: OrderLine[];
-  tableNumber: number;
+  tableNo: string;
+  onChangeTable: (tableNo: string) => void;
+  // Editing is locked once a bill is open on the backend — switching tables
+  // mid-bill would strand the open bill on the old table.
+  tableLocked: boolean;
   onIncrement: (id: string) => void;
   onDecrement: (id: string) => void;
   onSendToKitchen: () => void;
@@ -24,7 +29,9 @@ type OrderPanelProps = {
 
 export function OrderPanel({
   lines,
-  tableNumber,
+  tableNo,
+  onChangeTable,
+  tableLocked,
   onIncrement,
   onDecrement,
   onSendToKitchen,
@@ -34,6 +41,8 @@ export function OrderPanel({
   const { t } = useTranslation();
   const { subtotal, tax, total } = computeTotals(lines);
   const hasLines = lines.length > 0 && !busy;
+  const [editingTable, setEditingTable] = useState(false);
+  const [tableDraft, setTableDraft] = useState(tableNo);
 
   const handleSendToKitchen = () => {
     if (!hasLines) return;
@@ -45,15 +54,40 @@ export function OrderPanel({
     onPay();
   };
 
+  const commitTable = () => {
+    const next = tableDraft.trim();
+    if (next) onChangeTable(next);
+    setEditingTable(false);
+  };
+
   return (
     <View style={styles.panel}>
       <View style={styles.header}>
         <View style={styles.headerText}>
           <Text style={styles.eyebrow}>{t('order.currentOrder')}</Text>
-          <View style={styles.tableRow}>
-            <Text style={styles.tableLabel}>{t('order.table', { n: tableNumber })}</Text>
-            <ChevronDownIcon size={18} color={PosColors.textSecondary} />
-          </View>
+          {editingTable ? (
+            <TextInput
+              value={tableDraft}
+              onChangeText={setTableDraft}
+              onSubmitEditing={commitTable}
+              onBlur={commitTable}
+              autoFocus
+              style={styles.tableInput}
+            />
+          ) : (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={t('accessibility.changeTable')}
+              disabled={tableLocked}
+              onPress={() => {
+                setTableDraft(tableNo);
+                setEditingTable(true);
+              }}
+              style={styles.tableRow}>
+              <Text style={styles.tableLabel}>{t('order.table', { n: tableNo })}</Text>
+              {!tableLocked && <ChevronDownIcon size={18} color={PosColors.textSecondary} />}
+            </Pressable>
+          )}
         </View>
 
         <Pressable
@@ -174,6 +208,18 @@ const styles = StyleSheet.create({
     color: PosColors.text,
     fontSize: 24,
     fontWeight: '700',
+  },
+  tableInput: {
+    color: PosColors.text,
+    fontSize: 24,
+    fontWeight: '700',
+    backgroundColor: PosColors.surfaceElevated,
+    borderWidth: 1,
+    borderColor: PosColors.border,
+    borderRadius: 10,
+    paddingHorizontal: 10,
+    paddingVertical: 2,
+    minWidth: 120,
   },
   guestsButton: {
     width: 40,

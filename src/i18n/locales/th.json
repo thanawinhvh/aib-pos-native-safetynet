@@ -10,7 +10,8 @@
     "decreaseQuantity": "ลดจำนวน {{name}}",
     "increaseQuantity": "เพิ่มจำนวน {{name}}",
     "sendToKitchen": "ส่งออเดอร์เข้าครัว",
-    "payAndPrint": "ชำระเงินและพิมพ์ใบเสร็จ"
+    "payAndPrint": "ชำระเงินและพิมพ์ใบเสร็จ",
+    "changeTable": "เปลี่ยนโต๊ะ"
   },
   "menu": {
     "all": "ทั้งหมด",
