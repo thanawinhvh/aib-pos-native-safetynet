@@ -1,0 +1,298 @@
+import { useTranslation } from 'react-i18next';
+import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+
+import {
+  CheckIcon,
+  ChevronDownIcon,
+  MinusIcon,
+  PeopleIcon,
+  PlusIcon,
+  ReceiptIcon,
+} from '@/components/pos/icons';
+import { PosColors } from '@/constants/theme';
+import { computeTotals, lineTotal, OrderLine } from '@/data/order';
+
+type OrderPanelProps = {
+  lines: OrderLine[];
+  tableNumber: number;
+  onIncrement: (id: string) => void;
+  onDecrement: (id: string) => void;
+};
+
+export function OrderPanel({ lines, tableNumber, onIncrement, onDecrement }: OrderPanelProps) {
+  const { t } = useTranslation();
+  const { subtotal, tax, total } = computeTotals(lines);
+  const hasLines = lines.length > 0;
+
+  const handleSendToKitchen = () => {
+    if (!hasLines) return;
+    Alert.alert(t('alerts.sentToKitchenTitle'), t('alerts.sentToKitchenMessage'));
+  };
+
+  const handlePay = () => {
+    if (!hasLines) return;
+    Alert.alert(t('alerts.paymentCompleteTitle'), t('alerts.paymentCompleteMessage'));
+  };
+
+  return (
+    <View style={styles.panel}>
+      <View style={styles.header}>
+        <View style={styles.headerText}>
+          <Text style={styles.eyebrow}>{t('order.currentOrder')}</Text>
+          <View style={styles.tableRow}>
+            <Text style={styles.tableLabel}>{t('order.table', { n: tableNumber })}</Text>
+            <ChevronDownIcon size={18} color={PosColors.textSecondary} />
+          </View>
+        </View>
+
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={t('accessibility.guests')}
+          onPress={() => {}}
+          style={styles.guestsButton}>
+          <PeopleIcon size={18} color={PosColors.textSecondary} />
+        </Pressable>
+      </View>
+
+      <ScrollView style={styles.lineList} contentContainerStyle={styles.lineListContent}>
+        {lines.map((line) => (
+          <View key={line.id} style={styles.lineRow}>
+            <View style={styles.lineInfo}>
+              <Text style={styles.lineName}>{line.name}</Text>
+              {line.modifiers.length > 0 && (
+                <Text style={styles.lineModifiers}>{line.modifiers.join(', ')}</Text>
+              )}
+              <Text style={styles.lineTotal}>
+                ${lineTotal(line.unitPrice, line.qty).toFixed(2)}
+              </Text>
+            </View>
+
+            <View style={styles.stepper}>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={t('accessibility.decreaseQuantity', { name: line.name })}
+                onPress={() => onDecrement(line.id)}
+                style={[styles.stepperButton, styles.stepperButtonMinus]}>
+                <MinusIcon size={14} color={PosColors.text} />
+              </Pressable>
+              <Text style={styles.qty}>{line.qty}</Text>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={t('accessibility.increaseQuantity', { name: line.name })}
+                onPress={() => onIncrement(line.id)}
+                style={[styles.stepperButton, styles.stepperButtonPlus]}>
+                <PlusIcon size={14} color={PosColors.text} />
+              </Pressable>
+            </View>
+          </View>
+        ))}
+      </ScrollView>
+
+      <View style={styles.summary}>
+        <View style={styles.summaryRow}>
+          <Text style={styles.summaryLabel}>{t('order.subtotal')}</Text>
+          <Text style={styles.summaryValue}>${subtotal.toFixed(2)}</Text>
+        </View>
+        <View style={styles.summaryRow}>
+          <Text style={styles.summaryLabel}>{t('order.tax')}</Text>
+          <Text style={styles.summaryValue}>${tax.toFixed(2)}</Text>
+        </View>
+        <View style={styles.summaryRow}>
+          <Text style={styles.totalLabel}>{t('order.total')}</Text>
+          <Text style={styles.totalValue}>${total.toFixed(2)}</Text>
+        </View>
+      </View>
+
+      <View style={styles.actions}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={t('accessibility.sendToKitchen')}
+          disabled={!hasLines}
+          onPress={handleSendToKitchen}
+          style={[styles.actionButton, styles.sendButton, !hasLines && styles.disabledButton]}>
+          <CheckIcon size={18} color={PosColors.background} />
+          <Text style={styles.sendButtonText}>{t('order.sendToKitchen')}</Text>
+        </Pressable>
+
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={t('accessibility.payAndPrint')}
+          disabled={!hasLines}
+          onPress={handlePay}
+          style={[styles.actionButton, styles.payButton, !hasLines && styles.disabledButton]}>
+          <ReceiptIcon size={18} color={PosColors.text} />
+          <Text style={styles.payButtonText}>{t('order.payAndPrint')}</Text>
+        </Pressable>
+      </View>
+    </View>
+  );
+}
+
+const PANEL_WIDTH = 416;
+
+const styles = StyleSheet.create({
+  panel: {
+    width: PANEL_WIDTH,
+    backgroundColor: PosColors.surface,
+    borderLeftWidth: 1,
+    borderLeftColor: PosColors.border,
+    paddingTop: 20,
+    paddingHorizontal: 20,
+  },
+  header: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    justifyContent: 'space-between',
+    marginBottom: 16,
+  },
+  headerText: {
+    gap: 4,
+  },
+  eyebrow: {
+    color: PosColors.textMuted,
+    fontSize: 11,
+    fontWeight: '700',
+    letterSpacing: 0.8,
+  },
+  tableRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+  },
+  tableLabel: {
+    color: PosColors.text,
+    fontSize: 24,
+    fontWeight: '700',
+  },
+  guestsButton: {
+    width: 40,
+    height: 40,
+    borderRadius: 12,
+    backgroundColor: PosColors.surfaceElevated,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  lineList: {
+    flex: 1,
+  },
+  lineListContent: {
+    gap: 16,
+    paddingBottom: 8,
+  },
+  lineRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    borderBottomWidth: 1,
+    borderBottomColor: PosColors.border,
+    paddingBottom: 14,
+  },
+  lineInfo: {
+    flex: 1,
+    gap: 2,
+    paddingRight: 12,
+  },
+  lineName: {
+    color: PosColors.text,
+    fontSize: 15,
+    fontWeight: '700',
+  },
+  lineModifiers: {
+    color: PosColors.textSecondary,
+    fontSize: 12,
+  },
+  lineTotal: {
+    color: PosColors.green,
+    fontSize: 14,
+    fontWeight: '700',
+    marginTop: 2,
+  },
+  stepper: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+  },
+  stepperButton: {
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  stepperButtonMinus: {
+    backgroundColor: PosColors.surfaceElevated,
+  },
+  stepperButtonPlus: {
+    backgroundColor: PosColors.purple,
+  },
+  qty: {
+    color: PosColors.text,
+    fontSize: 15,
+    fontWeight: '700',
+    minWidth: 18,
+    textAlign: 'center',
+  },
+  summary: {
+    borderTopWidth: 1,
+    borderTopColor: PosColors.border,
+    paddingVertical: 14,
+    gap: 8,
+  },
+  summaryRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  summaryLabel: {
+    color: PosColors.textSecondary,
+    fontSize: 14,
+  },
+  summaryValue: {
+    color: PosColors.text,
+    fontSize: 14,
+    fontWeight: '600',
+  },
+  totalLabel: {
+    color: PosColors.textSecondary,
+    fontSize: 16,
+    fontWeight: '700',
+  },
+  totalValue: {
+    color: PosColors.text,
+    fontSize: 22,
+    fontWeight: '800',
+  },
+  actions: {
+    gap: 12,
+    paddingBottom: 20,
+  },
+  actionButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    height: 52,
+    borderRadius: 14,
+  },
+  sendButton: {
+    backgroundColor: PosColors.green,
+  },
+  sendButtonText: {
+    color: PosColors.background,
+    fontSize: 14,
+    fontWeight: '800',
+    letterSpacing: 0.5,
+  },
+  payButton: {
+    backgroundColor: PosColors.purple,
+  },
+  payButtonText: {
+    color: PosColors.text,
+    fontSize: 14,
+    fontWeight: '800',
+    letterSpacing: 0.5,
+  },
+  disabledButton: {
+    opacity: 0.4,
+  },
+});

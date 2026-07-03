@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "expo-web",
+      "runtimeExecutable": "/Users/thanawin/.nvm/versions/node/v20.20.1/bin/node",
+      "runtimeArgs": ["node_modules/.bin/expo", "start", "--web"],
+      "port": 8081
+    }
+  ]
+}

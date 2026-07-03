@@ -1,0 +1,42 @@
+{
+  "accessibility": {
+    "categoryButton": "หมวดหมู่{{label}}",
+    "settings": "ตั้งค่า",
+    "languageEnglish": "ภาษาอังกฤษ",
+    "languageThai": "ภาษาไทย",
+    "addToOrder": "เพิ่ม {{name}} ลงในออเดอร์",
+    "editPrice": "แก้ไขราคาของ {{name}}",
+    "guests": "จำนวนลูกค้า",
+    "decreaseQuantity": "ลดจำนวน {{name}}",
+    "increaseQuantity": "เพิ่มจำนวน {{name}}",
+    "sendToKitchen": "ส่งออเดอร์เข้าครัว",
+    "payAndPrint": "ชำระเงินและพิมพ์ใบเสร็จ"
+  },
+  "menu": {
+    "all": "ทั้งหมด",
+    "headerTitleAll": "เมนูทั้งหมด",
+    "itemsAvailable": "มีเมนูให้เลือก {{count}} รายการวันนี้",
+    "searchPlaceholder": "ค้นหาเมนู...",
+    "chefsPick": "เชฟแนะนำ",
+    "loading": "กำลังโหลดเมนู...",
+    "loadError": "โหลดเมนูไม่สำเร็จ",
+    "retry": "ลองอีกครั้ง"
+  },
+  "order": {
+    "currentOrder": "ออเดอร์ปัจจุบัน",
+    "table": "โต๊ะ {{n}}",
+    "subtotal": "ยอดรวม",
+    "tax": "ภาษี (8.5%)",
+    "total": "ยอดสุทธิ",
+    "sendToKitchen": "ส่งเข้าครัว",
+    "payAndPrint": "ชำระเงิน & พิมพ์ใบเสร็จ",
+    "modifierMediumRare": "สุกปานกลาง",
+    "modifierNoSalt": "ไม่ใส่เกลือ"
+  },
+  "alerts": {
+    "sentToKitchenTitle": "ส่งเข้าครัวแล้ว",
+    "sentToKitchenMessage": "ออเดอร์ถูกส่งไปยังครัวเรียบร้อยแล้ว",
+    "paymentCompleteTitle": "ชำระเงินเรียบร้อย",
+    "paymentCompleteMessage": "พิมพ์ใบเสร็จและดำเนินการชำระเงินเรียบร้อยแล้ว"
+  }
+}

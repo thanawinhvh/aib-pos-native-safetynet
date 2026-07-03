@@ -1,98 +1,247 @@
-import * as Device from 'expo-device';
-import { Platform, StyleSheet } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { FlatList, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
-import { AnimatedIcon } from '@/components/animated-icon';
-import { HintRow } from '@/components/hint-row';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { WebBadge } from '@/components/web-badge';
-import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
+import { CategoryRail } from '@/components/pos/category-rail';
+import { SearchIcon } from '@/components/pos/icons';
+import { MenuCard } from '@/components/pos/menu-card';
+import { OrderPanel } from '@/components/pos/order-panel';
+import { PosColors } from '@/constants/theme';
+import { fetchCategories, fetchMenu, MenuCategory, MenuItem } from '@/data/menu';
+import { OrderLine } from '@/data/order';
+import { SupportedLanguage } from '@/i18n';
 
-function getDevMenuHint() {
-  if (Platform.OS === 'web') {
-    return <ThemedText type="small">use browser devtools</ThemedText>;
-  }
-  if (Device.isDevice) {
-    return (
-      <ThemedText type="small">
-        shake device or press <ThemedText type="code">m</ThemedText> in terminal
-      </ThemedText>
-    );
-  }
-  const shortcut = Platform.OS === 'android' ? 'cmd+m (or ctrl+m)' : 'cmd+d';
-  return (
-    <ThemedText type="small">
-      press <ThemedText type="code">{shortcut}</ThemedText>
-    </ThemedText>
+const TABLE_NUMBER = 12;
+const ALL_CATEGORY_ID = 'all';
+
+export default function PosScreen() {
+  const { t, i18n } = useTranslation();
+  const currentLanguage = i18n.language as SupportedLanguage;
+  const [menu, setMenu] = useState<MenuItem[]>([]);
+  const [categories, setCategories] = useState<MenuCategory[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
+  const [reloadToken, setReloadToken] = useState(0);
+  const [activeCategory, setActiveCategory] = useState<string>(ALL_CATEGORY_ID);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [orderLines, setOrderLines] = useState<OrderLine[]>([]);
+
+  useEffect(() => {
+    let cancelled = false;
+    async function load() {
+      setLoading(true);
+      setError(false);
+      try {
+        const [menuData, categoryData] = await Promise.all([fetchMenu(), fetchCategories()]);
+        if (cancelled) return;
+        setMenu(menuData);
+        setCategories(categoryData);
+      } catch {
+        if (!cancelled) setError(true);
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    }
+    load();
+    return () => {
+      cancelled = true;
+    };
+  }, [reloadToken]);
+
+  const railCategories = useMemo<MenuCategory[]>(
+    () => [
+      { id: ALL_CATEGORY_ID, name: t('menu.all'), route: '', display_order: -1, item_count: menu.length },
+      ...categories,
+    ],
+    [categories, menu.length, t]
   );
-}
 
-export default function HomeScreen() {
+  const itemName = useCallback(
+    (item: MenuItem) => (currentLanguage === 'th' ? item.name_th || item.name : item.name),
+    [currentLanguage]
+  );
+
+  const filteredItems = useMemo(() => {
+    const query = searchQuery.trim().toLowerCase();
+    if (query.length > 0) {
+      return menu.filter((item) => itemName(item).toLowerCase().includes(query));
+    }
+    if (activeCategory === ALL_CATEGORY_ID) return menu;
+    // ponytail: /api/menu's item.category is the category *name*, not the
+    // /api/menu/categories id — match by name via the selected category.
+    const activeCategoryName = categories.find((category) => category.id === activeCategory)?.name;
+    return menu.filter((item) => item.category === activeCategoryName);
+  }, [menu, categories, activeCategory, searchQuery, itemName]);
+
+  const headerTitle =
+    activeCategory === ALL_CATEGORY_ID
+      ? t('menu.headerTitleAll')
+      : categories.find((category) => category.id === activeCategory)?.name ?? '';
+
+  const handleAdd = (item: MenuItem) => {
+    setOrderLines((current) => {
+      const existing = current.find((line) => line.id === item.id);
+      if (existing) {
+        return current.map((line) =>
+          line.id === item.id ? { ...line, qty: line.qty + 1 } : line
+        );
+      }
+      return [
+        ...current,
+        {
+          id: item.id,
+          name: itemName(item),
+          unitPrice: item.price,
+          qty: 1,
+          modifiers: [],
+        },
+      ];
+    });
+  };
+
+  const handleIncrement = (id: string) => {
+    setOrderLines((current) =>
+      current.map((line) => (line.id === id ? { ...line, qty: line.qty + 1 } : line))
+    );
+  };
+
+  const handleDecrement = (id: string) => {
+    setOrderLines((current) =>
+      current
+        .map((line) => (line.id === id ? { ...line, qty: line.qty - 1 } : line))
+        .filter((line) => line.qty >= 1)
+    );
+  };
+
   return (
-    <ThemedView style={styles.container}>
-      <SafeAreaView style={styles.safeArea}>
-        <ThemedView style={styles.heroSection}>
-          <AnimatedIcon />
-          <ThemedText type="title" style={styles.title}>
-            Welcome to&nbsp;Expo
-          </ThemedText>
-        </ThemedView>
+    <View style={styles.screen}>
+      <CategoryRail categories={railCategories} active={activeCategory} onSelect={setActiveCategory} />
 
-        <ThemedText type="code" style={styles.code}>
-          get started
-        </ThemedText>
+      <View style={styles.center}>
+        <View style={styles.centerHeader}>
+          <Text style={styles.title}>{headerTitle}</Text>
+          <Text style={styles.subtitle}>
+            {t('menu.itemsAvailable', { count: filteredItems.length })}
+          </Text>
 
-        <ThemedView type="backgroundElement" style={styles.stepContainer}>
-          <HintRow
-            title="Try editing"
-            hint={<ThemedText type="code">src/app/index.tsx</ThemedText>}
+          <View style={styles.searchBar}>
+            <SearchIcon size={16} color={PosColors.textSecondary} />
+            <TextInput
+              value={searchQuery}
+              onChangeText={setSearchQuery}
+              placeholder={t('menu.searchPlaceholder')}
+              placeholderTextColor={PosColors.textSecondary}
+              style={styles.searchInput}
+            />
+          </View>
+        </View>
+
+        {loading ? (
+          <View style={styles.centerMessage}>
+            <Text style={styles.messageText}>{t('menu.loading')}</Text>
+          </View>
+        ) : error ? (
+          <View style={styles.centerMessage}>
+            <Text style={styles.messageText}>{t('menu.loadError')}</Text>
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => setReloadToken((n) => n + 1)}
+              style={styles.retryButton}>
+              <Text style={styles.retryButtonText}>{t('menu.retry')}</Text>
+            </Pressable>
+          </View>
+        ) : (
+          <FlatList
+            data={filteredItems}
+            key="menu-grid"
+            keyExtractor={(item) => item.id}
+            numColumns={3}
+            columnWrapperStyle={styles.row}
+            contentContainerStyle={styles.grid}
+            renderItem={({ item }) => <MenuCard item={item} onAdd={handleAdd} />}
           />
-          <HintRow title="Dev tools" hint={getDevMenuHint()} />
-          <HintRow
-            title="Fresh start"
-            hint={<ThemedText type="code">npm run reset-project</ThemedText>}
-          />
-        </ThemedView>
+        )}
+      </View>
 
-        {Platform.OS === 'web' && <WebBadge />}
-      </SafeAreaView>
-    </ThemedView>
+      <OrderPanel
+        lines={orderLines}
+        tableNumber={TABLE_NUMBER}
+        onIncrement={handleIncrement}
+        onDecrement={handleDecrement}
+      />
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
+  screen: {
     flex: 1,
-    justifyContent: 'center',
     flexDirection: 'row',
+    backgroundColor: PosColors.background,
   },
-  safeArea: {
+  center: {
     flex: 1,
-    paddingHorizontal: Spacing.four,
-    alignItems: 'center',
-    gap: Spacing.three,
-    paddingBottom: BottomTabInset + Spacing.three,
-    maxWidth: MaxContentWidth,
   },
-  heroSection: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    gap: Spacing.four,
+  centerHeader: {
+    paddingHorizontal: 28,
+    paddingTop: 24,
+    paddingBottom: 12,
+    gap: 4,
   },
   title: {
-    textAlign: 'center',
+    color: PosColors.text,
+    fontSize: 28,
+    fontWeight: '800',
   },
-  code: {
-    textTransform: 'uppercase',
+  subtitle: {
+    color: PosColors.textSecondary,
+    fontSize: 14,
+    marginBottom: 12,
   },
-  stepContainer: {
-    gap: Spacing.three,
-    alignSelf: 'stretch',
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.four,
-    borderRadius: Spacing.four,
+  searchBar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    backgroundColor: PosColors.surface,
+    borderWidth: 1,
+    borderColor: PosColors.border,
+    borderRadius: 999,
+    paddingHorizontal: 16,
+    height: 44,
+    maxWidth: 360,
+  },
+  searchInput: {
+    flex: 1,
+    color: PosColors.text,
+    fontSize: 14,
+  },
+  grid: {
+    paddingHorizontal: 28,
+    paddingBottom: 24,
+    gap: 16,
+  },
+  row: {
+    gap: 16,
+  },
+  centerMessage: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 12,
+  },
+  messageText: {
+    color: PosColors.textSecondary,
+    fontSize: 15,
+  },
+  retryButton: {
+    backgroundColor: PosColors.purple,
+    borderRadius: 999,
+    paddingHorizontal: 20,
+    paddingVertical: 10,
+  },
+  retryButtonText: {
+    color: PosColors.text,
+    fontSize: 14,
+    fontWeight: '700',
   },
 });

@@ -26,6 +26,26 @@ export const Colors = {
 
 export type ThemeColor = keyof typeof Colors.light & keyof typeof Colors.dark;
 
+/**
+ * Fixed dark palette for the restaurant POS screen. This screen always looks
+ * the same regardless of the system color scheme, so it does not use the
+ * light/dark `Colors` map above.
+ */
+export const PosColors = {
+  background: '#0B0D14',
+  rail: '#0E1018',
+  surface: '#161A2C',
+  surfaceElevated: '#1D2136',
+  border: '#262B40',
+  text: '#FFFFFF',
+  textSecondary: '#9096AC',
+  textMuted: '#5C6178',
+  green: '#22C55E',
+  purple: '#6366F1',
+  chefPickBg: '#12351F',
+  chefPickText: '#4ADE80',
+} as const;
+
 export const Fonts = Platform.select({
   ios: {
     /** iOS `UIFontDescriptorSystemDesignDefault` */

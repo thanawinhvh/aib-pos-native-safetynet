@@ -1,0 +1,42 @@
+{
+  "accessibility": {
+    "categoryButton": "{{label}} category",
+    "settings": "Settings",
+    "languageEnglish": "English",
+    "languageThai": "Thai",
+    "addToOrder": "Add {{name}} to order",
+    "editPrice": "Edit price for {{name}}",
+    "guests": "Guests",
+    "decreaseQuantity": "Decrease quantity of {{name}}",
+    "increaseQuantity": "Increase quantity of {{name}}",
+    "sendToKitchen": "Send to kitchen",
+    "payAndPrint": "Pay and print receipt"
+  },
+  "menu": {
+    "all": "All",
+    "headerTitleAll": "All Items",
+    "itemsAvailable": "{{count}} items available today",
+    "searchPlaceholder": "Search menu...",
+    "chefsPick": "Chef's Pick",
+    "loading": "Loading menu...",
+    "loadError": "Couldn't load the menu.",
+    "retry": "Retry"
+  },
+  "order": {
+    "currentOrder": "CURRENT ORDER",
+    "table": "Table {{n}}",
+    "subtotal": "Subtotal",
+    "tax": "Tax (8.5%)",
+    "total": "Total",
+    "sendToKitchen": "SEND TO KITCHEN",
+    "payAndPrint": "PAY & PRINT RECEIPT",
+    "modifierMediumRare": "Medium Rare",
+    "modifierNoSalt": "No salt"
+  },
+  "alerts": {
+    "sentToKitchenTitle": "Sent to kitchen",
+    "sentToKitchenMessage": "The order has been sent to the kitchen.",
+    "paymentCompleteTitle": "Payment complete",
+    "paymentCompleteMessage": "Receipt printed and payment processed."
+  }
+}
