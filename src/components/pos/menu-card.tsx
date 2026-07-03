@@ -26,33 +26,42 @@ export function MenuCard({ item, onAdd, onEditPrice = () => {} }: MenuCardProps)
 
   return (
     <View style={styles.card}>
+      {/* Background: photo fills the whole card, or a flat fallback if none. */}
+      {item.image_url ? (
+        <Image
+          source={{ uri: resolveApiUrl(item.image_url) }}
+          style={StyleSheet.absoluteFill}
+          contentFit="cover"
+        />
+      ) : (
+        <View style={[StyleSheet.absoluteFill, styles.imageFallback]} />
+      )}
+
+      <View style={[StyleSheet.absoluteFill, styles.scrim]} pointerEvents="none" />
+
+      {isFeatured && (
+        <View style={styles.chefPickPill}>
+          <Text style={styles.chefPickText}>{t('menu.chefsPick')}</Text>
+        </View>
+      )}
+
+      {/* Full-card tap target for "add" — rendered first so the price/edit
+          buttons below sit visually and functionally on top of it (siblings,
+          not nested, so this stays clear of the nested-<button> web bug). */}
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={t('accessibility.addToOrder', { name })}
         onPress={() => onAdd(item)}
-        style={({ pressed }) => [styles.pressable, pressed && styles.pressed]}>
-        <View style={styles.imageArea}>
-          {item.image_url ? (
-            <Image
-              source={{ uri: resolveApiUrl(item.image_url) }}
-              style={StyleSheet.absoluteFill}
-              contentFit="cover"
-            />
-          ) : null}
-          {isFeatured && (
-            <View style={styles.chefPickPill}>
-              <Text style={styles.chefPickText}>{t('menu.chefsPick')}</Text>
-            </View>
-          )}
-        </View>
-
-        <View style={styles.body}>
+        style={({ pressed }) => [StyleSheet.absoluteFill, pressed && styles.pressed]}>
+        <View style={styles.textOverlay}>
           <Text style={styles.name} numberOfLines={2}>
             {name}
           </Text>
-          <Text style={styles.description} numberOfLines={2}>
-            {description}
-          </Text>
+          {description ? (
+            <Text style={styles.description} numberOfLines={1}>
+              {description}
+            </Text>
+          ) : null}
         </View>
       </Pressable>
 
@@ -69,7 +78,7 @@ export function MenuCard({ item, onAdd, onEditPrice = () => {} }: MenuCardProps)
           accessibilityLabel={t('accessibility.editPrice', { name })}
           onPress={() => onEditPrice(item)}
           style={({ pressed }) => [styles.editButton, pressed && styles.pressed]}>
-          <PencilIcon size={14} color={PosColors.textSecondary} />
+          <PencilIcon size={14} color={PosColors.text} />
         </Pressable>
       </View>
     </View>
@@ -77,26 +86,29 @@ export function MenuCard({ item, onAdd, onEditPrice = () => {} }: MenuCardProps)
 }
 
 const CARD_WIDTH = 220;
+const CARD_HEIGHT = 240;
 
 const styles = StyleSheet.create({
   card: {
     width: CARD_WIDTH,
+    height: CARD_HEIGHT,
     borderRadius: 16,
     backgroundColor: PosColors.surface,
     borderWidth: 1,
     borderColor: PosColors.border,
     overflow: 'hidden',
   },
-  pressable: {
-    flex: 1,
+  imageFallback: {
+    backgroundColor: PosColors.surfaceElevated,
+  },
+  scrim: {
+    // ponytail: matches the gradient technique already used in
+    // animated-icon.tsx — no gradient library needed.
+    experimental_backgroundImage:
+      'linear-gradient(to bottom, transparent 0%, rgba(6,8,16,0.55) 45%, rgba(6,8,16,0.92) 100%)',
   },
   pressed: {
     opacity: 0.7,
-  },
-  imageArea: {
-    height: 110,
-    backgroundColor: PosColors.surfaceElevated,
-    justifyContent: 'flex-start',
   },
   chefPickPill: {
     position: 'absolute',
@@ -112,9 +124,12 @@ const styles = StyleSheet.create({
     fontSize: 11,
     fontWeight: '700',
   },
-  body: {
-    padding: 12,
-    gap: 4,
+  textOverlay: {
+    position: 'absolute',
+    left: 12,
+    right: 12,
+    bottom: 44,
+    gap: 2,
   },
   name: {
     color: PosColors.text,
@@ -125,11 +140,12 @@ const styles = StyleSheet.create({
     color: PosColors.textSecondary,
     fontSize: 12,
     lineHeight: 16,
-    minHeight: 32,
   },
   footer: {
-    paddingHorizontal: 12,
-    paddingBottom: 12,
+    position: 'absolute',
+    left: 12,
+    right: 12,
+    bottom: 12,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
@@ -146,7 +162,7 @@ const styles = StyleSheet.create({
     width: 26,
     height: 26,
     borderRadius: 13,
-    backgroundColor: PosColors.surfaceElevated,
+    backgroundColor: 'rgba(255,255,255,0.15)',
     alignItems: 'center',
     justifyContent: 'center',
   },
