@@ -8,7 +8,16 @@ import { MenuCard } from '@/components/pos/menu-card';
 import { OrderPanel } from '@/components/pos/order-panel';
 import { PosColors } from '@/constants/theme';
 import { fetchCategories, fetchMenu, MenuCategory, MenuItem } from '@/data/menu';
-import { addOrderItem, computeTotals, openBill, OrderLine, payBill, printReceipt } from '@/data/order';
+import {
+  addOrderItem,
+  computeTotals,
+  openBill,
+  OrderLine,
+  payBill,
+  printReceipt,
+  setOrderQuantity,
+  voidOrder,
+} from '@/data/order';
 import { getCurrentShift, openShift, Shift } from '@/data/shift';
 import { SupportedLanguage } from '@/i18n';
 
@@ -28,7 +37,8 @@ export default function PosScreen() {
   const [orderLines, setOrderLines] = useState<OrderLine[]>([]);
   const [billId, setBillId] = useState<string | null>(null);
   const [tableNo, setTableNo] = useState(DEFAULT_TABLE_NO);
-  const [submittedQty, setSubmittedQty] = useState<Record<string, number>>({});
+  // lineId → the backend order row it maps to, and the qty last synced there.
+  const [sentLines, setSentLines] = useState<Record<string, { orderId: string; qty: number }>>({});
   const [busy, setBusy] = useState(false);
   const [shift, setShift] = useState<Shift | null>(null);
   const [staffName, setStaffName] = useState('');
@@ -119,11 +129,28 @@ export default function PosScreen() {
   };
 
   const handleDecrement = (id: string) => {
-    setOrderLines((current) =>
-      current
-        .map((line) => (line.id === id ? { ...line, qty: line.qty - 1 } : line))
-        .filter((line) => line.qty >= 1)
-    );
+    const line = orderLines.find((l) => l.id === id);
+    if (!line) return;
+    if (line.qty > 1) {
+      setOrderLines((current) =>
+        current.map((l) => (l.id === id ? { ...l, qty: l.qty - 1 } : l))
+      );
+      return;
+    }
+    // Removing the line entirely — if it was already sent, void it in the
+    // kitchen right away (waiting for the next Send would leave the bill
+    // stuck if the cart empties out and Send disables).
+    const sent = sentLines[id];
+    setOrderLines((current) => current.filter((l) => l.id !== id));
+    if (sent) {
+      setSentLines((current) => {
+        const { [id]: _gone, ...rest } = current;
+        return rest;
+      });
+      voidOrder(sent.orderId).catch(() => {
+        Alert.alert(t('alerts.errorTitle'), t('alerts.voidFailed'));
+      });
+    }
   };
 
   const handleOpenShift = async () => {
@@ -152,19 +179,26 @@ export default function PosScreen() {
     return bill.bill_id;
   };
 
-  // Only submits the qty *not yet sent* per line, so pressing Send/Pay again
-  // after adding more items doesn't re-submit what's already in the kitchen.
+  // Sync the cart to the kitchen: one cart line = one backend order row.
+  // New lines are created at their full qty; lines whose qty changed since
+  // the last send are PATCHed to the absolute qty (the backend adjusts the
+  // bill total by the delta itself), so re-sending never duplicates.
   const submitPendingItems = async (bid: string) => {
     for (const line of orderLines) {
-      const already = submittedQty[line.id] ?? 0;
-      const delta = line.qty - already;
-      if (delta > 0) {
-        await addOrderItem(bid, {
+      const sent = sentLines[line.id];
+      if (!sent) {
+        const res = await addOrderItem(bid, {
           item_name: line.name,
-          quantity: delta,
+          quantity: line.qty,
           unit_price: Math.round(line.unitPrice * 100),
         });
-        setSubmittedQty((current) => ({ ...current, [line.id]: line.qty }));
+        setSentLines((current) => ({
+          ...current,
+          [line.id]: { orderId: res.order_id, qty: line.qty },
+        }));
+      } else if (sent.qty !== line.qty) {
+        await setOrderQuantity(sent.orderId, line.qty);
+        setSentLines((current) => ({ ...current, [line.id]: { ...sent, qty: line.qty } }));
       }
     }
   };
@@ -193,7 +227,7 @@ export default function PosScreen() {
       Alert.alert(t('alerts.paymentCompleteTitle'), t('alerts.paymentCompleteMessage'));
       setOrderLines([]);
       setBillId(null);
-      setSubmittedQty({});
+      setSentLines({});
     } catch (e) {
       Alert.alert(t('alerts.errorTitle'), e instanceof Error ? e.message : String(e));
     } finally {

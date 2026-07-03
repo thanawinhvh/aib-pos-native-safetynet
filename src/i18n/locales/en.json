@@ -46,6 +46,7 @@
     "sentToKitchenMessage": "The order has been sent to the kitchen.",
     "paymentCompleteTitle": "Payment complete",
     "paymentCompleteMessage": "Receipt printed and payment processed.",
-    "errorTitle": "Something went wrong"
+    "errorTitle": "Something went wrong",
+    "voidFailed": "Couldn't cancel the item in the kitchen — check the kitchen ticket."
   }
 }

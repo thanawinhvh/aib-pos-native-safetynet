@@ -1,4 +1,4 @@
-import { apiPost } from '@/api/client';
+import { apiPatch, apiPost } from '@/api/client';
 
 export type OrderLine = {
   id: string;
@@ -58,6 +58,16 @@ export type PayBillResponse = {
   ok: boolean;
   bill: { bill_id: string; table: string; total: number; customer_name: string; method: string };
 };
+
+// Absolute quantity — the backend adjusts the bill total by the delta itself.
+// quantity 0 voids the line server-side.
+export function setOrderQuantity(orderId: string, quantity: number): Promise<unknown> {
+  return apiPatch(`/api/orders/${orderId}/quantity`, { quantity });
+}
+
+export function voidOrder(orderId: string): Promise<unknown> {
+  return apiPost(`/api/orders/${orderId}/void`, {});
+}
 
 export function payBill(billId: string, amountSatang: number): Promise<PayBillResponse> {
   return apiPost<PayBillResponse>(`/api/bills/${billId}/pay`, { method: 'cash', amount: amountSatang });

@@ -37,6 +37,15 @@ export async function apiPost<T>(path: string, body: unknown): Promise<T> {
   return handleResponse<T>(res);
 }
 
+export async function apiPatch<T>(path: string, body: unknown): Promise<T> {
+  const res = await fetch(`${BASE_URL}${path}`, {
+    method: 'PATCH',
+    headers: { 'X-API-Key': DEV_API_KEY, 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+  return handleResponse<T>(res);
+}
+
 // GET /api/menu returns image_url as a path relative to the API host, not
 // the Expo dev server — resolve it to an absolute URL before rendering.
 // Some tenants may already store a full CDN URL, so leave those untouched.
