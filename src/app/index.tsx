@@ -468,12 +468,12 @@ const styles = StyleSheet.create({
   },
   title: {
     color: PosColors.text,
-    fontSize: 28,
+    fontSize: 32,
     fontWeight: '800',
   },
   subtitle: {
     color: PosColors.textSecondary,
-    fontSize: 14,
+    fontSize: 16,
     marginBottom: 12,
   },
   searchBar: {
@@ -491,7 +491,7 @@ const styles = StyleSheet.create({
   searchInput: {
     flex: 1,
     color: PosColors.text,
-    fontSize: 14,
+    fontSize: 16,
   },
   grid: {
     paddingHorizontal: 28,

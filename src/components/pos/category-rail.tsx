@@ -111,17 +111,17 @@ const styles = StyleSheet.create({
     borderRightColor: PosColors.border,
   },
   brandMark: {
-    width: 44,
-    height: 44,
-    borderRadius: 12,
+    width: 80,
+    height: 80,
+    borderRadius: 16,
     backgroundColor: PosColors.surfaceElevated,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 28,
   },
   brandMarkImage: {
-    width: 30,
-    height: 30,
+    width: 60,
+    height: 60,
   },
   categoryList: {
     flex: 1,
@@ -145,7 +145,7 @@ const styles = StyleSheet.create({
     backgroundColor: PosColors.purple,
   },
   label: {
-    fontSize: 10,
+    fontSize: 12,
     fontWeight: '700',
     letterSpacing: 0.5,
   },
@@ -157,8 +157,8 @@ const styles = StyleSheet.create({
     backgroundColor: PosColors.surfaceElevated,
   },
   languageButton: {
-    width: 30,
-    height: 26,
+    width: 36,
+    height: 30,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -174,7 +174,7 @@ const styles = StyleSheet.create({
     backgroundColor: PosColors.purple,
   },
   languageButtonText: {
-    fontSize: 10,
+    fontSize: 12,
     fontWeight: '700',
     letterSpacing: 0.3,
     color: PosColors.textSecondary,

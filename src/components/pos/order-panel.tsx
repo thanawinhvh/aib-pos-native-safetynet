@@ -207,7 +207,7 @@ const styles = StyleSheet.create({
   },
   eyebrow: {
     color: PosColors.textMuted,
-    fontSize: 11,
+    fontSize: 13,
     fontWeight: '700',
     letterSpacing: 0.8,
   },
@@ -218,12 +218,12 @@ const styles = StyleSheet.create({
   },
   tableLabel: {
     color: PosColors.text,
-    fontSize: 24,
+    fontSize: 28,
     fontWeight: '700',
   },
   tableInput: {
     color: PosColors.text,
-    fontSize: 24,
+    fontSize: 28,
     fontWeight: '700',
     backgroundColor: PosColors.surfaceElevated,
     borderWidth: 1,
@@ -267,16 +267,16 @@ const styles = StyleSheet.create({
   },
   lineName: {
     color: PosColors.text,
-    fontSize: 15,
+    fontSize: 18,
     fontWeight: '700',
   },
   lineModifiers: {
     color: PosColors.textSecondary,
-    fontSize: 12,
+    fontSize: 14,
   },
   lineTotal: {
     color: PosColors.green,
-    fontSize: 14,
+    fontSize: 17,
     fontWeight: '700',
     marginTop: 2,
   },
@@ -300,9 +300,9 @@ const styles = StyleSheet.create({
   },
   qty: {
     color: PosColors.text,
-    fontSize: 15,
+    fontSize: 18,
     fontWeight: '700',
-    minWidth: 18,
+    minWidth: 22,
     textAlign: 'center',
   },
   summary: {
@@ -318,21 +318,21 @@ const styles = StyleSheet.create({
   },
   summaryLabel: {
     color: PosColors.textSecondary,
-    fontSize: 14,
+    fontSize: 16,
   },
   summaryValue: {
     color: PosColors.text,
-    fontSize: 14,
+    fontSize: 16,
     fontWeight: '600',
   },
   totalLabel: {
     color: PosColors.textSecondary,
-    fontSize: 16,
+    fontSize: 18,
     fontWeight: '700',
   },
   totalValue: {
     color: PosColors.text,
-    fontSize: 22,
+    fontSize: 26,
     fontWeight: '800',
   },
   actions: {
@@ -352,7 +352,7 @@ const styles = StyleSheet.create({
   },
   sendButtonText: {
     color: PosColors.background,
-    fontSize: 14,
+    fontSize: 16,
     fontWeight: '800',
     letterSpacing: 0.5,
   },
@@ -361,7 +361,7 @@ const styles = StyleSheet.create({
   },
   payButtonText: {
     color: PosColors.text,
-    fontSize: 14,
+    fontSize: 16,
     fontWeight: '800',
     letterSpacing: 0.5,
   },

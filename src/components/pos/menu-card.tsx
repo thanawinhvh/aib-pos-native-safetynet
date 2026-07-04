@@ -128,18 +128,18 @@ const styles = StyleSheet.create({
     position: 'absolute',
     left: 12,
     right: 12,
-    bottom: 44,
+    bottom: 48,
     gap: 2,
   },
   name: {
     color: PosColors.text,
-    fontSize: 15,
+    fontSize: 18,
     fontWeight: '700',
   },
   description: {
     color: PosColors.textSecondary,
-    fontSize: 12,
-    lineHeight: 16,
+    fontSize: 14,
+    lineHeight: 18,
   },
   footer: {
     position: 'absolute',
@@ -155,7 +155,7 @@ const styles = StyleSheet.create({
   },
   price: {
     color: PosColors.green,
-    fontSize: 16,
+    fontSize: 20,
     fontWeight: '700',
   },
   editButton: {
