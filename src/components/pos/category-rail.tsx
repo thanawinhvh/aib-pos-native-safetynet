@@ -2,10 +2,39 @@ import { Image } from 'expo-image';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { GearIcon, GridIcon } from '@/components/pos/icons';
+import {
+  DessertIcon,
+  DrinkIcon,
+  FlameIcon,
+  ForkKnifeIcon,
+  GearIcon,
+  GridIcon,
+  NoodleBowlIcon,
+  RicePlateIcon,
+  SaladBowlIcon,
+} from '@/components/pos/icons';
 import { PosColors } from '@/constants/theme';
 import { MenuCategory } from '@/data/menu';
 import { setLanguage, SupportedLanguage } from '@/i18n';
+
+// Pick a food icon per category: keyword match on the name first, otherwise
+// rotate through the set so sibling categories still get distinct icons.
+const KEYWORD_ICONS: [RegExp, typeof GridIcon][] = [
+  [/จานเดียว|ข้าว|rice/i, RicePlateIcon],
+  [/เส้น|ก๋วยเตี๋ยว|noodle/i, NoodleBowlIcon],
+  [/ย่าง|ปิ้ง|grill|bbq/i, FlameIcon],
+  [/ดื่ม|drink|กาแฟ|ชา|beverage/i, DrinkIcon],
+  [/หวาน|dessert|เค้ก|ไอศ/i, DessertIcon],
+  [/ตำ|ยำ|สลัด|salad/i, SaladBowlIcon],
+];
+const ICON_ROTATION = [ForkKnifeIcon, NoodleBowlIcon, SaladBowlIcon, FlameIcon, RicePlateIcon, DrinkIcon];
+
+function categoryIcon(name: string, index: number): typeof GridIcon {
+  for (const [pattern, Icon] of KEYWORD_ICONS) {
+    if (pattern.test(name)) return Icon;
+  }
+  return ICON_ROTATION[index % ICON_ROTATION.length];
+}
 
 type CategoryRailProps = {
   categories: MenuCategory[];
@@ -29,9 +58,11 @@ export function CategoryRail({ categories, active, onSelect, onSettingsPress }: 
       </View>
 
       <View style={styles.categoryList}>
-        {categories.map((category) => {
+        {categories.map((category, index) => {
           const isActive = category.id === active;
           const color = isActive ? PosColors.text : PosColors.textSecondary;
+          // 'all' keeps the grid glyph; real categories get food icons.
+          const Icon = category.id === 'all' ? GridIcon : categoryIcon(category.name, index);
 
           return (
             <Pressable
@@ -41,7 +72,7 @@ export function CategoryRail({ categories, active, onSelect, onSettingsPress }: 
               onPress={() => onSelect(category.id)}
               style={styles.categoryButton}>
               <View style={[styles.iconWrap, isActive && styles.iconWrapActive]}>
-                <GridIcon size={20} color={color} />
+                <Icon size={26} color={color} />
               </View>
               <Text style={[styles.label, { color }]} numberOfLines={1}>
                 {category.name.toUpperCase()}

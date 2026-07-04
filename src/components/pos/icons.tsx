@@ -198,3 +198,114 @@ export function SlidersIcon({ size = DEFAULT_SIZE, color = DEFAULT_COLOR }: Icon
     </Svg>
   );
 }
+
+// ─── Food-category icons (rail) ─────────────────────────────────────────────
+
+export function ForkKnifeIcon({ size = DEFAULT_SIZE, color = DEFAULT_COLOR }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Path d="M8.5 3V21" stroke={color} strokeWidth={1.8} strokeLinecap="round" />
+      <Path
+        d="M6 3V8C6 9.7 7 10.5 8.5 10.5C10 10.5 11 9.7 11 8V3"
+        stroke={color}
+        strokeWidth={1.8}
+        strokeLinecap="round"
+      />
+      <Path
+        d="M17 3C15 6.5 15 9.5 17 12V21"
+        stroke={color}
+        strokeWidth={1.8}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </Svg>
+  );
+}
+
+export function NoodleBowlIcon({ size = DEFAULT_SIZE, color = DEFAULT_COLOR }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Path
+        d="M4 12H20C20 16.5 16.5 20 12 20C7.5 20 4 16.5 4 12Z"
+        stroke={color}
+        strokeWidth={1.8}
+        strokeLinejoin="round"
+      />
+      <Path d="M7 9.5L18.5 3" stroke={color} strokeWidth={1.8} strokeLinecap="round" />
+      <Path d="M9.5 10.5L20.5 4.5" stroke={color} strokeWidth={1.8} strokeLinecap="round" />
+      <Path d="M10 8.5V12" stroke={color} strokeWidth={1.8} strokeLinecap="round" />
+      <Path d="M13 7V12" stroke={color} strokeWidth={1.8} strokeLinecap="round" />
+    </Svg>
+  );
+}
+
+export function RicePlateIcon({ size = DEFAULT_SIZE, color = DEFAULT_COLOR }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Path
+        d="M6.5 12C6.5 9 8.8 7 12 7C15.2 7 17.5 9 17.5 12"
+        stroke={color}
+        strokeWidth={1.8}
+        strokeLinecap="round"
+      />
+      <Path
+        d="M4 12H20C20 14.8 17 16.5 12 16.5C7 16.5 4 14.8 4 12Z"
+        stroke={color}
+        strokeWidth={1.8}
+        strokeLinejoin="round"
+      />
+      <Path d="M10.2 3.2C10.2 4 10.8 4.3 10.8 5" stroke={color} strokeWidth={1.6} strokeLinecap="round" />
+      <Path d="M13.4 3.2C13.4 4 14 4.3 14 5" stroke={color} strokeWidth={1.6} strokeLinecap="round" />
+      <Path d="M8 19.5H16" stroke={color} strokeWidth={1.8} strokeLinecap="round" />
+    </Svg>
+  );
+}
+
+export function FlameIcon({ size = DEFAULT_SIZE, color = DEFAULT_COLOR }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Path
+        d="M12 3C12.5 6 16.5 8 16.5 12.5C16.5 16.2 14.5 19 12 19C9.5 19 7.5 16.2 7.5 12.5C7.5 10.5 8.5 9 9.7 7.8C9.7 9.8 10.5 11 11.2 11C10.7 8.5 11 5.5 12 3Z"
+        stroke={color}
+        strokeWidth={1.8}
+        strokeLinejoin="round"
+      />
+      <Path d="M6 21.5H18" stroke={color} strokeWidth={1.8} strokeLinecap="round" />
+    </Svg>
+  );
+}
+
+export function DrinkIcon({ size = DEFAULT_SIZE, color = DEFAULT_COLOR }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Path
+        d="M7 5H17L15.8 20C15.7 20.6 15.2 21 14.6 21H9.4C8.8 21 8.3 20.6 8.2 20L7 5Z"
+        stroke={color}
+        strokeWidth={1.8}
+        strokeLinejoin="round"
+      />
+      <Path d="M7.4 9.5H16.6" stroke={color} strokeWidth={1.8} strokeLinecap="round" />
+      <Path d="M12.7 5L15.2 1.8" stroke={color} strokeWidth={1.8} strokeLinecap="round" />
+    </Svg>
+  );
+}
+
+export function SaladBowlIcon({ size = DEFAULT_SIZE, color = DEFAULT_COLOR }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Path
+        d="M4 12.5H20C20 16.5 16.5 20 12 20C7.5 20 4 16.5 4 12.5Z"
+        stroke={color}
+        strokeWidth={1.8}
+        strokeLinejoin="round"
+      />
+      <Path
+        d="M12 12C11 8.5 12.5 5.5 16.5 4.5C17 8.5 15.2 11.2 12 12Z"
+        stroke={color}
+        strokeWidth={1.8}
+        strokeLinejoin="round"
+      />
+      <Path d="M12 12L9 7.5" stroke={color} strokeWidth={1.8} strokeLinecap="round" />
+    </Svg>
+  );
+}
