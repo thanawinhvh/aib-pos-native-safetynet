@@ -85,13 +85,13 @@ export function MenuCard({ item, onAdd, onEditPrice = () => {} }: MenuCardProps)
   );
 }
 
-const CARD_WIDTH = 240;
-const CARD_HEIGHT = 260;
-
 const styles = StyleSheet.create({
   card: {
-    width: CARD_WIDTH,
-    height: CARD_HEIGHT,
+    // Fill the row: 3 flexible cards per row (grid gap comes from the list).
+    // maxWidth keeps a short last row from stretching one card across the screen.
+    flex: 1,
+    maxWidth: '32.5%',
+    aspectRatio: 0.92,
     borderRadius: 16,
     backgroundColor: PosColors.surface,
     borderWidth: 1,
