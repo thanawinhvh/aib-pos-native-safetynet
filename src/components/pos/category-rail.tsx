@@ -99,7 +99,7 @@ export function CategoryRail({ categories, active, onSelect, onSettingsPress }: 
   );
 }
 
-const RAIL_WIDTH = 88;
+const RAIL_WIDTH = 104;
 
 const styles = StyleSheet.create({
   rail: {
@@ -111,17 +111,17 @@ const styles = StyleSheet.create({
     borderRightColor: PosColors.border,
   },
   brandMark: {
-    width: 80,
-    height: 80,
-    borderRadius: 16,
+    width: 92,
+    height: 92,
+    borderRadius: 18,
     backgroundColor: PosColors.surfaceElevated,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 28,
   },
   brandMarkImage: {
-    width: 60,
-    height: 60,
+    width: 76,
+    height: 76,
   },
   categoryList: {
     flex: 1,
@@ -134,9 +134,9 @@ const styles = StyleSheet.create({
     width: RAIL_WIDTH - 16,
   },
   iconWrap: {
-    width: 48,
-    height: 48,
-    borderRadius: 14,
+    width: 56,
+    height: 56,
+    borderRadius: 16,
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: 'transparent',
@@ -145,7 +145,7 @@ const styles = StyleSheet.create({
     backgroundColor: PosColors.purple,
   },
   label: {
-    fontSize: 12,
+    fontSize: 14,
     fontWeight: '700',
     letterSpacing: 0.5,
   },
@@ -157,8 +157,8 @@ const styles = StyleSheet.create({
     backgroundColor: PosColors.surfaceElevated,
   },
   languageButton: {
-    width: 36,
-    height: 30,
+    width: 42,
+    height: 34,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -174,7 +174,7 @@ const styles = StyleSheet.create({
     backgroundColor: PosColors.purple,
   },
   languageButtonText: {
-    fontSize: 12,
+    fontSize: 14,
     fontWeight: '700',
     letterSpacing: 0.3,
     color: PosColors.textSecondary,

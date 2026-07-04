@@ -207,7 +207,7 @@ const styles = StyleSheet.create({
   },
   eyebrow: {
     color: PosColors.textMuted,
-    fontSize: 13,
+    fontSize: 14,
     fontWeight: '700',
     letterSpacing: 0.8,
   },
@@ -218,12 +218,12 @@ const styles = StyleSheet.create({
   },
   tableLabel: {
     color: PosColors.text,
-    fontSize: 28,
+    fontSize: 32,
     fontWeight: '700',
   },
   tableInput: {
     color: PosColors.text,
-    fontSize: 28,
+    fontSize: 32,
     fontWeight: '700',
     backgroundColor: PosColors.surfaceElevated,
     borderWidth: 1,
@@ -267,16 +267,16 @@ const styles = StyleSheet.create({
   },
   lineName: {
     color: PosColors.text,
-    fontSize: 18,
+    fontSize: 20,
     fontWeight: '700',
   },
   lineModifiers: {
     color: PosColors.textSecondary,
-    fontSize: 14,
+    fontSize: 15,
   },
   lineTotal: {
     color: PosColors.green,
-    fontSize: 17,
+    fontSize: 19,
     fontWeight: '700',
     marginTop: 2,
   },
@@ -286,9 +286,9 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   stepperButton: {
-    width: 28,
-    height: 28,
-    borderRadius: 14,
+    width: 36,
+    height: 36,
+    borderRadius: 18,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -300,9 +300,9 @@ const styles = StyleSheet.create({
   },
   qty: {
     color: PosColors.text,
-    fontSize: 18,
+    fontSize: 20,
     fontWeight: '700',
-    minWidth: 22,
+    minWidth: 26,
     textAlign: 'center',
   },
   summary: {
@@ -318,21 +318,21 @@ const styles = StyleSheet.create({
   },
   summaryLabel: {
     color: PosColors.textSecondary,
-    fontSize: 16,
+    fontSize: 18,
   },
   summaryValue: {
     color: PosColors.text,
-    fontSize: 16,
+    fontSize: 18,
     fontWeight: '600',
   },
   totalLabel: {
     color: PosColors.textSecondary,
-    fontSize: 18,
+    fontSize: 20,
     fontWeight: '700',
   },
   totalValue: {
     color: PosColors.text,
-    fontSize: 26,
+    fontSize: 30,
     fontWeight: '800',
   },
   actions: {
@@ -344,7 +344,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    height: 52,
+    height: 58,
     borderRadius: 14,
   },
   sendButton: {
@@ -352,7 +352,7 @@ const styles = StyleSheet.create({
   },
   sendButtonText: {
     color: PosColors.background,
-    fontSize: 16,
+    fontSize: 18,
     fontWeight: '800',
     letterSpacing: 0.5,
   },
@@ -361,7 +361,7 @@ const styles = StyleSheet.create({
   },
   payButtonText: {
     color: PosColors.text,
-    fontSize: 16,
+    fontSize: 18,
     fontWeight: '800',
     letterSpacing: 0.5,
   },

@@ -85,8 +85,8 @@ export function MenuCard({ item, onAdd, onEditPrice = () => {} }: MenuCardProps)
   );
 }
 
-const CARD_WIDTH = 220;
-const CARD_HEIGHT = 240;
+const CARD_WIDTH = 240;
+const CARD_HEIGHT = 260;
 
 const styles = StyleSheet.create({
   card: {
@@ -128,18 +128,18 @@ const styles = StyleSheet.create({
     position: 'absolute',
     left: 12,
     right: 12,
-    bottom: 48,
+    bottom: 54,
     gap: 2,
   },
   name: {
     color: PosColors.text,
-    fontSize: 18,
+    fontSize: 20,
     fontWeight: '700',
   },
   description: {
     color: PosColors.textSecondary,
-    fontSize: 14,
-    lineHeight: 18,
+    fontSize: 15,
+    lineHeight: 20,
   },
   footer: {
     position: 'absolute',
@@ -155,13 +155,13 @@ const styles = StyleSheet.create({
   },
   price: {
     color: PosColors.green,
-    fontSize: 20,
+    fontSize: 24,
     fontWeight: '700',
   },
   editButton: {
-    width: 26,
-    height: 26,
-    borderRadius: 13,
+    width: 32,
+    height: 32,
+    borderRadius: 16,
     backgroundColor: 'rgba(255,255,255,0.15)',
     alignItems: 'center',
     justifyContent: 'center',
