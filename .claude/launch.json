@@ -8,11 +8,23 @@
       "port": 8081
     },
     {
+      "name": "expo-web-verify",
+      "runtimeExecutable": "/Users/thanawin/.nvm/versions/node/v20.20.1/bin/node",
+      "runtimeArgs": ["node_modules/.bin/expo", "start", "--web", "--port", "8090"],
+      "port": 8090
+    },
+    {
+      "name": "expo-lan",
+      "runtimeExecutable": "/Users/thanawin/.nvm/versions/node/v20.20.1/bin/node",
+      "runtimeArgs": ["node_modules/.bin/expo", "start", "--host", "lan", "--port", "8081"],
+      "port": 8081
+    },
+    {
       "name": "aib-v2-backend",
       "runtimeExecutable": "/bin/bash",
       "runtimeArgs": [
         "-c",
-        "cd /Volumes/HARVEST_HUB_CORP/aib_v2/core && DATABASE_URL=postgresql://thanawin@localhost/aib_v2 REDIS_URL=redis://localhost:6379/0 exec .venv/bin/uvicorn aib_core.main:app --host 127.0.0.1 --port 8765"
+        "cd /Volumes/HARVEST_HUB_CORP/aib_v2/core && DATABASE_URL=postgresql://thanawin@localhost/aib_v2 REDIS_URL=redis://localhost:6379/0 exec .venv/bin/uvicorn aib_core.main:app --host 0.0.0.0 --port 8765"
       ],
       "port": 8765
     }
