@@ -1,3 +1,4 @@
+import Constants from 'expo-constants';
 import { Platform } from 'react-native';
 
 // ponytail: dev-tenant credentials for local aib_v2 wiring. Real auth/tenant
@@ -5,11 +6,15 @@ import { Platform } from 'react-native';
 // backend instead of mock data.
 const DEV_API_KEY = 'aib_dev_aroix1000_replace_me';
 
-// Android emulators can't reach the host machine via localhost; iOS
-// Simulator and web both can.
+// The backend runs on the same machine as Metro, so derive its address from
+// wherever this bundle was served. That one rule covers every dev target:
+// web (localhost), Android emulator (10.0.2.2 → but hostUri gives the LAN IP,
+// which emulators can also reach), and real phones/tablets running Expo Go on
+// the same Wi-Fi. Falls back to the emulator loopback if hostUri is missing.
+const metroHost = Constants.expoConfig?.hostUri?.split(':')[0];
 const BASE_URL = Platform.select({
-  android: 'http://10.0.2.2:8765',
-  default: 'http://localhost:8765',
+  web: 'http://localhost:8765',
+  default: metroHost ? `http://${metroHost}:8765` : 'http://10.0.2.2:8765',
 });
 
 async function handleResponse<T>(res: Response): Promise<T> {
