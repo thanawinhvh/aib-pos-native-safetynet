@@ -4,6 +4,7 @@ import { Modal, Pressable, StyleSheet, Text, TextInput, View } from 'react-nativ
 
 import { PosColors } from '@/constants/theme';
 import { PaymentMethod } from '@/data/order';
+import { useMoney } from '@/data/settings';
 
 type PaymentModalProps = {
   visible: boolean;
@@ -17,6 +18,7 @@ const METHODS: PaymentMethod[] = ['cash', 'credit_card', 'promptpay'];
 
 export function PaymentModal({ visible, totalBaht, onCancel, onConfirm, busy = false }: PaymentModalProps) {
   const { t } = useTranslation();
+  const money = useMoney();
   const [method, setMethod] = useState<PaymentMethod>('cash');
   const [receivedInput, setReceivedInput] = useState('');
 
@@ -36,7 +38,7 @@ export function PaymentModal({ visible, totalBaht, onCancel, onConfirm, busy = f
       <View style={styles.overlay}>
         <View style={styles.card}>
           <Text style={styles.title}>{t('payment.title')}</Text>
-          <Text style={styles.total}>${totalBaht.toFixed(2)}</Text>
+          <Text style={styles.total}>{money(totalBaht)}</Text>
 
           <View style={styles.methodRow}>
             {METHODS.map((m) => {
@@ -67,11 +69,11 @@ export function PaymentModal({ visible, totalBaht, onCancel, onConfirm, busy = f
               />
               {shortfall ? (
                 <Text style={styles.errorText}>
-                  {t('payment.shortfall', { amount: (-changeSatang / 100).toFixed(2) })}
+                  {t('payment.shortfall', { amount: money(-changeSatang / 100) })}
                 </Text>
               ) : receivedSatang >= totalSatang && receivedSatang > 0 ? (
                 <Text style={styles.changeText}>
-                  {t('payment.change', { amount: (changeSatang / 100).toFixed(2) })}
+                  {t('payment.change', { amount: money(changeSatang / 100) })}
                 </Text>
               ) : null}
             </>

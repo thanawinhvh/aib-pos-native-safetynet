@@ -13,6 +13,7 @@ import {
 } from '@/components/pos/icons';
 import { PosColors } from '@/constants/theme';
 import { computeTotals, lineTotal, OrderLine } from '@/data/order';
+import { useMoney } from '@/data/settings';
 
 type OrderPanelProps = {
   lines: OrderLine[];
@@ -42,6 +43,7 @@ export function OrderPanel({
   busy = false,
 }: OrderPanelProps) {
   const { t } = useTranslation();
+  const money = useMoney();
   const { subtotal, tax, total } = computeTotals(lines);
   const hasLines = lines.length > 0 && !busy;
   const [editingTable, setEditingTable] = useState(false);
@@ -120,7 +122,7 @@ export function OrderPanel({
                 <Text style={styles.lineModifiers}>{line.modifiers.join(', ')}</Text>
               )}
               <Text style={styles.lineTotal}>
-                ${lineTotal(line.unitPrice, line.qty).toFixed(2)}
+                {money(lineTotal(line.unitPrice, line.qty))}
               </Text>
             </View>
 
@@ -148,15 +150,15 @@ export function OrderPanel({
       <View style={styles.summary}>
         <View style={styles.summaryRow}>
           <Text style={styles.summaryLabel}>{t('order.subtotal')}</Text>
-          <Text style={styles.summaryValue}>${subtotal.toFixed(2)}</Text>
+          <Text style={styles.summaryValue}>{money(subtotal)}</Text>
         </View>
         <View style={styles.summaryRow}>
           <Text style={styles.summaryLabel}>{t('order.tax')}</Text>
-          <Text style={styles.summaryValue}>${tax.toFixed(2)}</Text>
+          <Text style={styles.summaryValue}>{money(tax)}</Text>
         </View>
         <View style={styles.summaryRow}>
           <Text style={styles.totalLabel}>{t('order.total')}</Text>
-          <Text style={styles.totalValue}>${total.toFixed(2)}</Text>
+          <Text style={styles.totalValue}>{money(total)}</Text>
         </View>
       </View>
 

@@ -1,0 +1,150 @@
+import { useTranslation } from 'react-i18next';
+import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+
+import { PosColors } from '@/constants/theme';
+import { CurrencySymbol, setCurrency, useCurrency } from '@/data/settings';
+
+type SettingsModalProps = {
+  visible: boolean;
+  onClose: () => void;
+  onCloseShift: () => void;
+};
+
+const CURRENCIES: CurrencySymbol[] = ['฿', '$'];
+
+export function SettingsModal({ visible, onClose, onCloseShift }: SettingsModalProps) {
+  const { t } = useTranslation();
+  const currency = useCurrency();
+
+  return (
+    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
+      <View style={styles.overlay}>
+        <View style={styles.card}>
+          <Text style={styles.title}>{t('settings.title')}</Text>
+
+          <Text style={styles.sectionLabel}>{t('settings.currency')}</Text>
+          <View style={styles.currencyRow}>
+            {CURRENCIES.map((symbol) => {
+              const active = symbol === currency;
+              return (
+                <Pressable
+                  key={symbol}
+                  accessibilityRole="button"
+                  onPress={() => setCurrency(symbol)}
+                  style={[styles.currencyButton, active && styles.currencyButtonActive]}>
+                  <Text style={[styles.currencySymbol, active && styles.currencySymbolActive]}>
+                    {symbol}
+                  </Text>
+                  <Text style={[styles.currencyName, active && styles.currencyNameActive]}>
+                    {t(`settings.currencyName.${symbol === '฿' ? 'thb' : 'usd'}`)}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </View>
+
+          <Pressable
+            accessibilityRole="button"
+            onPress={onCloseShift}
+            style={styles.closeShiftButton}>
+            <Text style={styles.closeShiftButtonText}>{t('shift.closeTitle')}</Text>
+          </Pressable>
+
+          <Pressable accessibilityRole="button" onPress={onClose} style={styles.doneButton}>
+            <Text style={styles.doneButtonText}>{t('settings.done')}</Text>
+          </Pressable>
+        </View>
+      </View>
+    </Modal>
+  );
+}
+
+const styles = StyleSheet.create({
+  overlay: {
+    flex: 1,
+    backgroundColor: 'rgba(6,8,16,0.75)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  card: {
+    width: 360,
+    backgroundColor: PosColors.surface,
+    borderWidth: 1,
+    borderColor: PosColors.border,
+    borderRadius: 20,
+    padding: 24,
+    gap: 12,
+  },
+  title: {
+    color: PosColors.text,
+    fontSize: 20,
+    fontWeight: '800',
+    marginBottom: 4,
+  },
+  sectionLabel: {
+    color: PosColors.textSecondary,
+    fontSize: 14,
+    fontWeight: '700',
+    letterSpacing: 0.4,
+  },
+  currencyRow: {
+    flexDirection: 'row',
+    gap: 10,
+  },
+  currencyButton: {
+    flex: 1,
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: PosColors.border,
+    alignItems: 'center',
+    paddingVertical: 14,
+    gap: 2,
+  },
+  currencyButtonActive: {
+    borderColor: PosColors.purple,
+    backgroundColor: PosColors.surfaceElevated,
+  },
+  currencySymbol: {
+    color: PosColors.textSecondary,
+    fontSize: 26,
+    fontWeight: '800',
+  },
+  currencySymbolActive: {
+    color: PosColors.text,
+  },
+  currencyName: {
+    color: PosColors.textSecondary,
+    fontSize: 13,
+  },
+  currencyNameActive: {
+    color: PosColors.text,
+  },
+  closeShiftButton: {
+    height: 52,
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: PosColors.border,
+    backgroundColor: PosColors.surfaceElevated,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: 6,
+  },
+  closeShiftButtonText: {
+    color: PosColors.text,
+    fontSize: 16,
+    fontWeight: '800',
+  },
+  doneButton: {
+    height: 48,
+    borderRadius: 14,
+    backgroundColor: PosColors.purple,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  doneButtonText: {
+    color: PosColors.text,
+    fontSize: 16,
+    fontWeight: '800',
+    letterSpacing: 0.5,
+  },
+});

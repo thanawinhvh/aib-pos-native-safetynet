@@ -6,6 +6,7 @@ import { resolveApiUrl } from '@/api/client';
 import { PencilIcon } from '@/components/pos/icons';
 import { PosColors } from '@/constants/theme';
 import { MenuItem } from '@/data/menu';
+import { useMoney } from '@/data/settings';
 import { SupportedLanguage } from '@/i18n';
 
 type MenuCardProps = {
@@ -16,6 +17,7 @@ type MenuCardProps = {
 
 export function MenuCard({ item, onAdd, onEditPrice = () => {} }: MenuCardProps) {
   const { t, i18n } = useTranslation();
+  const money = useMoney();
   const currentLanguage = i18n.language as SupportedLanguage;
   const name = currentLanguage === 'th' ? item.name_th || item.name : item.name;
   const description =
@@ -71,7 +73,7 @@ export function MenuCard({ item, onAdd, onEditPrice = () => {} }: MenuCardProps)
           accessibilityLabel={t('accessibility.addToOrder', { name })}
           onPress={() => onAdd(item)}
           style={({ pressed }) => [styles.priceButton, pressed && styles.pressed]}>
-          <Text style={styles.price}>${item.price.toFixed(2)}</Text>
+          <Text style={styles.price}>{money(item.price)}</Text>
         </Pressable>
         <Pressable
           accessibilityRole="button"

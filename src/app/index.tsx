@@ -9,6 +9,7 @@ import { MenuCard } from '@/components/pos/menu-card';
 import { OpenTablesModal } from '@/components/pos/open-tables-modal';
 import { OrderPanel } from '@/components/pos/order-panel';
 import { PaymentModal } from '@/components/pos/payment-modal';
+import { SettingsModal } from '@/components/pos/settings-modal';
 import { PosColors } from '@/constants/theme';
 import { fetchCategories, fetchMenu, MenuCategory, MenuItem } from '@/data/menu';
 import {
@@ -69,6 +70,7 @@ export default function PosScreen() {
   const [shift, setShift] = useState<Shift | null>(null);
   const [staffName, setStaffName] = useState('');
   const [openingCash, setOpeningCash] = useState('');
+  const [showSettings, setShowSettings] = useState(false);
   const [showCloseShift, setShowCloseShift] = useState(false);
   const [showPayment, setShowPayment] = useState(false);
   const [showTables, setShowTables] = useState(false);
@@ -330,7 +332,7 @@ export default function PosScreen() {
         categories={railCategories}
         active={activeCategory}
         onSelect={setActiveCategory}
-        onSettingsPress={() => setShowCloseShift(true)}
+        onSettingsPress={() => setShowSettings(true)}
       />
 
       <View style={styles.center}>
@@ -423,6 +425,15 @@ export default function PosScreen() {
           </View>
         </View>
       ) : null}
+
+      <SettingsModal
+        visible={showSettings}
+        onClose={() => setShowSettings(false)}
+        onCloseShift={() => {
+          setShowSettings(false);
+          setShowCloseShift(true);
+        }}
+      />
 
       <CloseShiftModal
         visible={showCloseShift}

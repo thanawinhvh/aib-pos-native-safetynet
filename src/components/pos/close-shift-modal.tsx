@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Modal, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { PosColors } from '@/constants/theme';
+import { useMoney } from '@/data/settings';
 import { Shift } from '@/data/shift';
 
 type CloseShiftModalProps = {
@@ -15,6 +16,7 @@ type CloseShiftModalProps = {
 
 export function CloseShiftModal({ visible, shift, onClose, onConfirm, busy = false }: CloseShiftModalProps) {
   const { t } = useTranslation();
+  const money = useMoney();
   const [closedBy, setClosedBy] = useState('');
   const [countedCash, setCountedCash] = useState('');
   const [notes, setNotes] = useState('');
@@ -38,7 +40,7 @@ export function CloseShiftModal({ visible, shift, onClose, onConfirm, busy = fal
                 {t('shift.openedBy', { name: shift.opened_by })}
               </Text>
               <Text style={styles.summaryLine}>
-                {t('shift.openingCashLine', { amount: (shift.opening_cash / 100).toFixed(2) })}
+                {t('shift.openingCashLine', { amount: money(shift.opening_cash / 100) })}
               </Text>
             </View>
           ) : null}

@@ -3,6 +3,7 @@ import { FlatList, Modal, Pressable, StyleSheet, Text, View } from 'react-native
 
 import { PosColors } from '@/constants/theme';
 import { BillSummary } from '@/data/order';
+import { useMoney } from '@/data/settings';
 
 type OpenTablesModalProps = {
   visible: boolean;
@@ -14,6 +15,7 @@ type OpenTablesModalProps = {
 
 export function OpenTablesModal({ visible, bills, activeBillId, onSelect, onClose }: OpenTablesModalProps) {
   const { t } = useTranslation();
+  const money = useMoney();
 
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
@@ -37,7 +39,7 @@ export function OpenTablesModal({ visible, bills, activeBillId, onSelect, onClos
                     onPress={() => onSelect(item)}
                     style={[styles.row, active && styles.rowActive]}>
                     <Text style={styles.rowTable}>{t('order.table', { n: item.table_no })}</Text>
-                    <Text style={styles.rowTotal}>${(item.total / 100).toFixed(2)}</Text>
+                    <Text style={styles.rowTotal}>{money(item.total / 100)}</Text>
                   </Pressable>
                 );
               }}

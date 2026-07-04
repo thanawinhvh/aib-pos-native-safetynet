@@ -43,7 +43,7 @@
     "opening": "Opening...",
     "closeTitle": "Close shift",
     "openedBy": "Opened by {{name}}",
-    "openingCashLine": "Opening cash: ${{amount}}",
+    "openingCashLine": "Opening cash: {{amount}}",
     "countedCash": "Counted cash (THB)",
     "notesOptional": "Notes (optional)",
     "cancel": "Cancel",
@@ -58,14 +58,23 @@
       "promptpay": "PromptPay"
     },
     "receivedPlaceholder": "Cash received (THB)",
-    "shortfall": "${{amount}} short of the total",
-    "change": "Change: ${{amount}}",
+    "shortfall": "{{amount}} short of the total",
+    "change": "Change: {{amount}}",
     "confirmButton": "CONFIRM PAYMENT",
     "confirming": "Processing..."
   },
   "tables": {
     "title": "Open tables",
     "empty": "No tables are open right now."
+  },
+  "settings": {
+    "title": "Settings",
+    "currency": "Currency",
+    "currencyName": {
+      "thb": "Baht",
+      "usd": "Dollar"
+    },
+    "done": "DONE"
   },
   "alerts": {
     "sentToKitchenTitle": "Sent to kitchen",

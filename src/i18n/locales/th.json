@@ -43,7 +43,7 @@
     "opening": "กำลังเปิดกะ...",
     "closeTitle": "ปิดกะ",
     "openedBy": "เปิดกะโดย {{name}}",
-    "openingCashLine": "เงินสดตั้งต้น: ${{amount}}",
+    "openingCashLine": "เงินสดตั้งต้น: {{amount}}",
     "countedCash": "เงินสดที่นับได้ (บาท)",
     "notesOptional": "หมายเหตุ (ถ้ามี)",
     "cancel": "ยกเลิก",
@@ -58,14 +58,23 @@
       "promptpay": "พร้อมเพย์"
     },
     "receivedPlaceholder": "รับเงินสด (บาท)",
-    "shortfall": "ขาดอีก ${{amount}}",
-    "change": "เงินทอน: ${{amount}}",
+    "shortfall": "ขาดอีก {{amount}}",
+    "change": "เงินทอน: {{amount}}",
     "confirmButton": "ยืนยันการชำระเงิน",
     "confirming": "กำลังดำเนินการ..."
   },
   "tables": {
     "title": "โต๊ะที่เปิดอยู่",
     "empty": "ยังไม่มีโต๊ะที่เปิดอยู่ตอนนี้"
+  },
+  "settings": {
+    "title": "ตั้งค่า",
+    "currency": "สกุลเงิน",
+    "currencyName": {
+      "thb": "บาท",
+      "usd": "ดอลลาร์"
+    },
+    "done": "เสร็จสิ้น"
   },
   "alerts": {
     "sentToKitchenTitle": "ส่งเข้าครัวแล้ว",
