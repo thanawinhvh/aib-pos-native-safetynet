@@ -3,28 +3,52 @@ import { useTranslation } from 'react-i18next';
 import { Alert, FlatList, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { CategoryRail } from '@/components/pos/category-rail';
+import { CloseShiftModal } from '@/components/pos/close-shift-modal';
 import { SearchIcon } from '@/components/pos/icons';
 import { MenuCard } from '@/components/pos/menu-card';
+import { OpenTablesModal } from '@/components/pos/open-tables-modal';
 import { OrderPanel } from '@/components/pos/order-panel';
+import { PaymentModal } from '@/components/pos/payment-modal';
 import { PosColors } from '@/constants/theme';
 import { fetchCategories, fetchMenu, MenuCategory, MenuItem } from '@/data/menu';
 import {
   addOrderItem,
+  BillSummary,
   computeTotals,
   listBills,
   listOrders,
   openBill,
   OrderLine,
+  OrderRow,
   payBill,
+  PaymentMethod,
   printReceipt,
   setOrderQuantity,
   voidOrder,
 } from '@/data/order';
-import { getCurrentShift, openShift, Shift } from '@/data/shift';
+import { closeShift, getCurrentShift, openShift, Shift } from '@/data/shift';
 import { SupportedLanguage } from '@/i18n';
 
 const DEFAULT_TABLE_NO = '12';
 const ALL_CATEGORY_ID = 'all';
+
+// Shared row → cart-line transform: used both to resume a table's cart on
+// load/switch and to jump straight to another already-open table's cart.
+function rowsToCart(rows: OrderRow[]): {
+  lines: OrderLine[];
+  sent: Record<string, { orderId: string; qty: number }>;
+} {
+  return {
+    lines: rows.map((r) => ({
+      id: r.id,
+      name: r.item_name,
+      unitPrice: r.unit_price / 100,
+      qty: r.quantity,
+      modifiers: r.notes ? [r.notes] : [],
+    })),
+    sent: Object.fromEntries(rows.map((r) => [r.id, { orderId: r.id, qty: r.quantity }])),
+  };
+}
 
 export default function PosScreen() {
   const { t, i18n } = useTranslation();
@@ -45,6 +69,10 @@ export default function PosScreen() {
   const [shift, setShift] = useState<Shift | null>(null);
   const [staffName, setStaffName] = useState('');
   const [openingCash, setOpeningCash] = useState('');
+  const [showCloseShift, setShowCloseShift] = useState(false);
+  const [showPayment, setShowPayment] = useState(false);
+  const [showTables, setShowTables] = useState(false);
+  const [openBillsList, setOpenBillsList] = useState<BillSummary[]>([]);
 
   useEffect(() => {
     let cancelled = false;
@@ -87,18 +115,9 @@ export default function PosScreen() {
       const rows = await listOrders(open.id).catch(() => []);
       if (cancelled || rows.length === 0) return;
       setBillId(open.id);
-      setOrderLines(
-        rows.map((r) => ({
-          id: r.id,
-          name: r.item_name,
-          unitPrice: r.unit_price / 100,
-          qty: r.quantity,
-          modifiers: r.notes ? [r.notes] : [],
-        }))
-      );
-      setSentLines(
-        Object.fromEntries(rows.map((r) => [r.id, { orderId: r.id, qty: r.quantity }]))
-      );
+      const { lines, sent } = rowsToCart(rows);
+      setOrderLines(lines);
+      setSentLines(sent);
     }
     resume();
     return () => {
@@ -251,14 +270,18 @@ export default function PosScreen() {
     }
   };
 
-  const handlePay = async () => {
+  // "Pay & Print" opens the payment method modal; the actual charge happens
+  // in handleConfirmPayment once staff picks cash/card/promptpay.
+  const handleOpenPayment = () => setShowPayment(true);
+
+  const handleConfirmPayment = async (method: PaymentMethod, amountSatang: number) => {
     setBusy(true);
     try {
       const bid = await ensureBill();
       await submitPendingItems(bid);
-      const { total } = computeTotals(orderLines);
-      await payBill(bid, Math.round(total * 100));
+      await payBill(bid, amountSatang, method);
       await printReceipt(bid).catch(() => {}); // best-effort — printing needs a local print bridge
+      setShowPayment(false);
       Alert.alert(t('alerts.paymentCompleteTitle'), t('alerts.paymentCompleteMessage'));
       setOrderLines([]);
       setBillId(null);
@@ -270,9 +293,45 @@ export default function PosScreen() {
     }
   };
 
+  const handleCloseShift = async (closedBy: string, countedCashBaht: number, notes: string) => {
+    setBusy(true);
+    try {
+      await closeShift(closedBy, Math.round(countedCashBaht * 100), notes);
+      setShowCloseShift(false);
+      setShift(null); // re-shows the open-shift overlay for the next shift
+    } catch (e) {
+      Alert.alert(t('alerts.errorTitle'), e instanceof Error ? e.message : String(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleOpenTables = async () => {
+    setShowTables(true);
+    const bills = await listBills().catch(() => []);
+    setOpenBillsList(bills.filter((b) => b.status === 'open'));
+  };
+
+  // Jumping to a different table's open bill replaces whatever's in the cart
+  // now — same trade-off as editing the table number mid-cart already has.
+  const switchToBill = async (bill: BillSummary) => {
+    setShowTables(false);
+    setTableNo(bill.table_no);
+    setBillId(bill.id);
+    const rows = await listOrders(bill.id).catch(() => []);
+    const { lines, sent } = rowsToCart(rows);
+    setOrderLines(lines);
+    setSentLines(sent);
+  };
+
   return (
     <View style={styles.screen}>
-      <CategoryRail categories={railCategories} active={activeCategory} onSelect={setActiveCategory} />
+      <CategoryRail
+        categories={railCategories}
+        active={activeCategory}
+        onSelect={setActiveCategory}
+        onSettingsPress={() => setShowCloseShift(true)}
+      />
 
       <View style={styles.center}>
         <View style={styles.centerHeader}>
@@ -328,7 +387,8 @@ export default function PosScreen() {
         onIncrement={handleIncrement}
         onDecrement={handleDecrement}
         onSendToKitchen={handleSendToKitchen}
-        onPay={handlePay}
+        onPay={handleOpenPayment}
+        onOpenTables={handleOpenTables}
         busy={busy}
       />
 
@@ -363,6 +423,30 @@ export default function PosScreen() {
           </View>
         </View>
       ) : null}
+
+      <CloseShiftModal
+        visible={showCloseShift}
+        shift={shift}
+        onClose={() => setShowCloseShift(false)}
+        onConfirm={handleCloseShift}
+        busy={busy}
+      />
+
+      <PaymentModal
+        visible={showPayment}
+        totalBaht={computeTotals(orderLines).total}
+        onCancel={() => setShowPayment(false)}
+        onConfirm={handleConfirmPayment}
+        busy={busy}
+      />
+
+      <OpenTablesModal
+        visible={showTables}
+        bills={openBillsList}
+        activeBillId={billId}
+        onSelect={switchToBill}
+        onClose={() => setShowTables(false)}
+      />
     </View>
   );
 }

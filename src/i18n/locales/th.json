@@ -11,7 +11,8 @@
     "increaseQuantity": "เพิ่มจำนวน {{name}}",
     "sendToKitchen": "ส่งออเดอร์เข้าครัว",
     "payAndPrint": "ชำระเงินและพิมพ์ใบเสร็จ",
-    "changeTable": "เปลี่ยนโต๊ะ"
+    "changeTable": "เปลี่ยนโต๊ะ",
+    "openTables": "ดูโต๊ะที่เปิดอยู่"
   },
   "menu": {
     "all": "ทั้งหมด",
@@ -39,7 +40,32 @@
     "staffName": "ชื่อพนักงาน",
     "openingCash": "เงินสดตั้งต้น (บาท)",
     "openButton": "เปิดกะ",
-    "opening": "กำลังเปิดกะ..."
+    "opening": "กำลังเปิดกะ...",
+    "closeTitle": "ปิดกะ",
+    "openedBy": "เปิดกะโดย {{name}}",
+    "openingCashLine": "เงินสดตั้งต้น: ${{amount}}",
+    "countedCash": "เงินสดที่นับได้ (บาท)",
+    "notesOptional": "หมายเหตุ (ถ้ามี)",
+    "cancel": "ยกเลิก",
+    "closeButton": "ปิดกะ",
+    "closing": "กำลังปิดกะ..."
+  },
+  "payment": {
+    "title": "ชำระเงิน",
+    "method": {
+      "cash": "เงินสด",
+      "credit_card": "บัตร",
+      "promptpay": "พร้อมเพย์"
+    },
+    "receivedPlaceholder": "รับเงินสด (บาท)",
+    "shortfall": "ขาดอีก ${{amount}}",
+    "change": "เงินทอน: ${{amount}}",
+    "confirmButton": "ยืนยันการชำระเงิน",
+    "confirming": "กำลังดำเนินการ..."
+  },
+  "tables": {
+    "title": "โต๊ะที่เปิดอยู่",
+    "empty": "ยังไม่มีโต๊ะที่เปิดอยู่ตอนนี้"
   },
   "alerts": {
     "sentToKitchenTitle": "ส่งเข้าครัวแล้ว",

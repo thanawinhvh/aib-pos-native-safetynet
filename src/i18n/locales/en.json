@@ -11,7 +11,8 @@
     "increaseQuantity": "Increase quantity of {{name}}",
     "sendToKitchen": "Send to kitchen",
     "payAndPrint": "Pay and print receipt",
-    "changeTable": "Change table"
+    "changeTable": "Change table",
+    "openTables": "Open tables"
   },
   "menu": {
     "all": "All",
@@ -39,7 +40,32 @@
     "staffName": "Staff name",
     "openingCash": "Opening cash (THB)",
     "openButton": "OPEN SHIFT",
-    "opening": "Opening..."
+    "opening": "Opening...",
+    "closeTitle": "Close shift",
+    "openedBy": "Opened by {{name}}",
+    "openingCashLine": "Opening cash: ${{amount}}",
+    "countedCash": "Counted cash (THB)",
+    "notesOptional": "Notes (optional)",
+    "cancel": "Cancel",
+    "closeButton": "CLOSE SHIFT",
+    "closing": "Closing..."
+  },
+  "payment": {
+    "title": "Payment",
+    "method": {
+      "cash": "Cash",
+      "credit_card": "Card",
+      "promptpay": "PromptPay"
+    },
+    "receivedPlaceholder": "Cash received (THB)",
+    "shortfall": "${{amount}} short of the total",
+    "change": "Change: ${{amount}}",
+    "confirmButton": "CONFIRM PAYMENT",
+    "confirming": "Processing..."
+  },
+  "tables": {
+    "title": "Open tables",
+    "empty": "No tables are open right now."
   },
   "alerts": {
     "sentToKitchenTitle": "Sent to kitchen",

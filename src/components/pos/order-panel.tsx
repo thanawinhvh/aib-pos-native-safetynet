@@ -5,6 +5,7 @@ import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-
 import {
   CheckIcon,
   ChevronDownIcon,
+  GridIcon,
   MinusIcon,
   PeopleIcon,
   PlusIcon,
@@ -24,6 +25,7 @@ type OrderPanelProps = {
   onDecrement: (id: string) => void;
   onSendToKitchen: () => void;
   onPay: () => void;
+  onOpenTables: () => void;
   busy?: boolean;
 };
 
@@ -36,6 +38,7 @@ export function OrderPanel({
   onDecrement,
   onSendToKitchen,
   onPay,
+  onOpenTables,
   busy = false,
 }: OrderPanelProps) {
   const { t } = useTranslation();
@@ -90,13 +93,22 @@ export function OrderPanel({
           )}
         </View>
 
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={t('accessibility.guests')}
-          onPress={() => {}}
-          style={styles.guestsButton}>
-          <PeopleIcon size={18} color={PosColors.textSecondary} />
-        </Pressable>
+        <View style={styles.headerButtons}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t('accessibility.openTables')}
+            onPress={onOpenTables}
+            style={styles.guestsButton}>
+            <GridIcon size={18} color={PosColors.textSecondary} />
+          </Pressable>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t('accessibility.guests')}
+            onPress={() => {}}
+            style={styles.guestsButton}>
+            <PeopleIcon size={18} color={PosColors.textSecondary} />
+          </Pressable>
+        </View>
       </View>
 
       <ScrollView style={styles.lineList} contentContainerStyle={styles.lineListContent}>
@@ -220,6 +232,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 2,
     minWidth: 120,
+  },
+  headerButtons: {
+    flexDirection: 'row',
+    gap: 8,
   },
   guestsButton: {
     width: 40,

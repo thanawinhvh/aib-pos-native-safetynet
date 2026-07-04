@@ -95,8 +95,14 @@ export function voidOrder(orderId: string): Promise<unknown> {
   return apiPost(`/api/orders/${orderId}/void`, {});
 }
 
-export function payBill(billId: string, amountSatang: number): Promise<PayBillResponse> {
-  return apiPost<PayBillResponse>(`/api/bills/${billId}/pay`, { method: 'cash', amount: amountSatang });
+export type PaymentMethod = 'cash' | 'credit_card' | 'promptpay';
+
+export function payBill(
+  billId: string,
+  amountSatang: number,
+  method: PaymentMethod
+): Promise<PayBillResponse> {
+  return apiPost<PayBillResponse>(`/api/bills/${billId}/pay`, { method, amount: amountSatang });
 }
 
 export function printReceipt(billId: string): Promise<unknown> {

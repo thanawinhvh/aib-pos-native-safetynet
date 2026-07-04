@@ -11,9 +11,10 @@ type CategoryRailProps = {
   categories: MenuCategory[];
   active: string;
   onSelect: (id: string) => void;
+  onSettingsPress: () => void;
 };
 
-export function CategoryRail({ categories, active, onSelect }: CategoryRailProps) {
+export function CategoryRail({ categories, active, onSelect, onSettingsPress }: CategoryRailProps) {
   const { t, i18n } = useTranslation();
   const currentLanguage = i18n.language as SupportedLanguage;
 
@@ -90,7 +91,7 @@ export function CategoryRail({ categories, active, onSelect }: CategoryRailProps
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={t('accessibility.settings')}
-        onPress={() => {}}
+        onPress={onSettingsPress}
         style={styles.settingsButton}>
         <GearIcon size={20} color={PosColors.textSecondary} />
       </Pressable>
