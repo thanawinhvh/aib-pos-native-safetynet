@@ -28,7 +28,8 @@
     "currentOrder": "ออเดอร์ปัจจุบัน",
     "table": "โต๊ะ {{n}}",
     "subtotal": "ยอดรวม",
-    "tax": "ภาษี (8.5%)",
+    "tax": "ภาษี ({{rate}}%)",
+    "taxInclusive": "ภาษี ({{rate}}% รวมในราคาแล้ว)",
     "total": "ยอดสุทธิ",
     "sendToKitchen": "ส่งเข้าครัว",
     "payAndPrint": "ชำระเงิน & พิมพ์ใบเสร็จ",
@@ -74,6 +75,12 @@
       "thb": "บาท",
       "usd": "ดอลลาร์"
     },
+    "tax": "ภาษี",
+    "taxMode": {
+      "exclusive": "ไม่รวมภาษี",
+      "inclusive": "รวมภาษีแล้ว"
+    },
+    "showTax": "แสดงรายการภาษี",
     "pagesLabel": "จัดการ",
     "pages": {
       "bills": "บิล",
@@ -150,7 +157,8 @@
   },
   "itemOptions": {
     "required": "จำเป็นต้องเลือก",
-    "addToOrder": "เพิ่มลงออเดอร์"
+    "addToOrder": "เพิ่มลงออเดอร์",
+    "customAmount": "ระบุเอง"
   },
   "billDetail": {
     "loadError": "โหลดบิลนี้ไม่สำเร็จ",

@@ -13,7 +13,7 @@ import {
 } from '@/components/pos/icons';
 import { PosColors } from '@/constants/theme';
 import { computeTotals, lineTotal, OrderLine } from '@/data/order';
-import { useMoney } from '@/data/settings';
+import { useMoney, useTaxInclusive, useTaxRatePercent, useTaxVisible } from '@/data/settings';
 
 type OrderPanelProps = {
   lines: OrderLine[];
@@ -44,7 +44,10 @@ export function OrderPanel({
 }: OrderPanelProps) {
   const { t } = useTranslation();
   const money = useMoney();
-  const { subtotal, tax, total } = computeTotals(lines);
+  const taxRatePercent = useTaxRatePercent();
+  const taxInclusive = useTaxInclusive();
+  const taxVisible = useTaxVisible();
+  const { subtotal, tax, total } = computeTotals(lines, taxRatePercent / 100, taxInclusive);
   const hasLines = lines.length > 0 && !busy;
   const [editingTable, setEditingTable] = useState(false);
   const [tableDraft, setTableDraft] = useState(tableNo);
@@ -152,10 +155,14 @@ export function OrderPanel({
           <Text style={styles.summaryLabel}>{t('order.subtotal')}</Text>
           <Text style={styles.summaryValue}>{money(subtotal)}</Text>
         </View>
-        <View style={styles.summaryRow}>
-          <Text style={styles.summaryLabel}>{t('order.tax')}</Text>
-          <Text style={styles.summaryValue}>{money(tax)}</Text>
-        </View>
+        {taxVisible && (
+          <View style={styles.summaryRow}>
+            <Text style={styles.summaryLabel}>
+              {t(taxInclusive ? 'order.taxInclusive' : 'order.tax', { rate: taxRatePercent })}
+            </Text>
+            <Text style={styles.summaryValue}>{money(tax)}</Text>
+          </View>
+        )}
         <View style={styles.summaryRow}>
           <Text style={styles.totalLabel}>{t('order.total')}</Text>
           <Text style={styles.totalValue}>{money(total)}</Text>

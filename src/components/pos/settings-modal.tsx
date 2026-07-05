@@ -1,10 +1,21 @@
 import { router } from 'expo-router';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Modal, Pressable, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
 
 import { ChartIcon, ForkKnifeIcon, GridIcon, ReceiptIcon } from '@/components/pos/icons';
 import { PosColors } from '@/constants/theme';
-import { CurrencySymbol, setCurrency, useCurrency } from '@/data/settings';
+import {
+  CurrencySymbol,
+  setCurrency,
+  setTaxInclusive,
+  setTaxRatePercent,
+  setTaxVisible,
+  useCurrency,
+  useTaxInclusive,
+  useTaxRatePercent,
+  useTaxVisible,
+} from '@/data/settings';
 
 type SettingsModalProps = {
   visible: boolean;
@@ -24,6 +35,25 @@ const PAGES = [
 export function SettingsModal({ visible, onClose, onCloseShift }: SettingsModalProps) {
   const { t } = useTranslation();
   const currency = useCurrency();
+  const taxRatePercent = useTaxRatePercent();
+  const taxInclusive = useTaxInclusive();
+  const taxVisible = useTaxVisible();
+  const [taxRateDraft, setTaxRateDraft] = useState(String(taxRatePercent));
+
+  // Keeps the input in sync when the persisted rate finishes loading from
+  // AsyncStorage after this component already mounted with the default.
+  useEffect(() => {
+    setTaxRateDraft(String(taxRatePercent));
+  }, [taxRatePercent]);
+
+  const commitTaxRate = () => {
+    const parsed = parseFloat(taxRateDraft);
+    if (Number.isFinite(parsed) && parsed >= 0) {
+      setTaxRatePercent(parsed);
+    } else {
+      setTaxRateDraft(String(taxRatePercent));
+    }
+  };
 
   const goTo = (href: (typeof PAGES)[number]['href']) => {
     onClose();
@@ -55,6 +85,39 @@ export function SettingsModal({ visible, onClose, onCloseShift }: SettingsModalP
                 </Pressable>
               );
             })}
+          </View>
+
+          <Text style={styles.sectionLabel}>{t('settings.tax')}</Text>
+          <View style={styles.taxRateRow}>
+            <TextInput
+              value={taxRateDraft}
+              onChangeText={setTaxRateDraft}
+              onBlur={commitTaxRate}
+              onSubmitEditing={commitTaxRate}
+              keyboardType="numeric"
+              style={styles.taxRateInput}
+            />
+            <Text style={styles.taxRateSuffix}>%</Text>
+          </View>
+          <View style={styles.currencyRow}>
+            {([false, true] as const).map((inclusive) => {
+              const active = inclusive === taxInclusive;
+              return (
+                <Pressable
+                  key={String(inclusive)}
+                  accessibilityRole="button"
+                  onPress={() => setTaxInclusive(inclusive)}
+                  style={[styles.currencyButton, active && styles.currencyButtonActive]}>
+                  <Text style={[styles.taxModeText, active && styles.currencyNameActive]}>
+                    {t(`settings.taxMode.${inclusive ? 'inclusive' : 'exclusive'}`)}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </View>
+          <View style={styles.taxVisibleRow}>
+            <Text style={styles.taxVisibleLabel}>{t('settings.showTax')}</Text>
+            <Switch value={taxVisible} onValueChange={setTaxVisible} />
           </View>
 
           <Text style={styles.sectionLabel}>{t('settings.pagesLabel')}</Text>
@@ -146,6 +209,44 @@ const styles = StyleSheet.create({
   },
   currencyNameActive: {
     color: PosColors.text,
+  },
+  taxRateRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  taxRateInput: {
+    flex: 1,
+    color: PosColors.text,
+    fontSize: 18,
+    fontWeight: '700',
+    backgroundColor: PosColors.surfaceElevated,
+    borderWidth: 1,
+    borderColor: PosColors.border,
+    borderRadius: 12,
+    paddingHorizontal: 14,
+    height: 48,
+  },
+  taxRateSuffix: {
+    color: PosColors.textSecondary,
+    fontSize: 18,
+    fontWeight: '700',
+  },
+  taxModeText: {
+    color: PosColors.textSecondary,
+    fontSize: 14,
+    fontWeight: '700',
+  },
+  taxVisibleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    height: 44,
+  },
+  taxVisibleLabel: {
+    color: PosColors.text,
+    fontSize: 15,
+    fontWeight: '600',
   },
   pagesGrid: {
     flexDirection: 'row',

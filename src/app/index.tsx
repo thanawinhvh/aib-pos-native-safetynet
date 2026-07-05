@@ -30,6 +30,7 @@ import {
   voidOrder,
 } from '@/data/order';
 import { closeShift, getCurrentShift, openShift, Shift } from '@/data/shift';
+import { useTaxInclusive, useTaxRatePercent } from '@/data/settings';
 import { SupportedLanguage } from '@/i18n';
 
 const DEFAULT_TABLE_NO = '12';
@@ -62,6 +63,8 @@ function cartLineId(itemId: string, modifierNames: string[]): string {
 export default function PosScreen() {
   const { t, i18n } = useTranslation();
   const currentLanguage = i18n.language as SupportedLanguage;
+  const taxRatePercent = useTaxRatePercent();
+  const taxInclusive = useTaxInclusive();
   const [menu, setMenu] = useState<MenuItem[]>([]);
   const [categories, setCategories] = useState<MenuCategory[]>([]);
   const [loading, setLoading] = useState(true);
@@ -463,7 +466,7 @@ export default function PosScreen() {
 
       <PaymentModal
         visible={showPayment}
-        totalBaht={computeTotals(orderLines).total}
+        totalBaht={computeTotals(orderLines, taxRatePercent / 100, taxInclusive).total}
         onCancel={() => setShowPayment(false)}
         onConfirm={handleConfirmPayment}
         busy={busy}

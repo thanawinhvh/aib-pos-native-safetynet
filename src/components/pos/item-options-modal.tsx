@@ -1,11 +1,18 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { PosColors } from '@/constants/theme';
 import { MenuItem } from '@/data/menu';
-import { missingRequiredGroups, modifiersSurchargeBaht, normalizeMenuOptions } from '@/data/menu-options';
+import {
+  missingRequiredGroups,
+  modifiersSurchargeBaht,
+  normalizeMenuOptions,
+  OptionGroup,
+} from '@/data/menu-options';
 import { useMoney } from '@/data/settings';
+
+const QUANTITY_PRESETS = [1, 3, 5] as const;
 
 type ItemOptionsModalProps = {
   item: MenuItem | null;
@@ -17,13 +24,17 @@ type ItemOptionsModalProps = {
 export function ItemOptionsModal({ item, itemName, onClose, onConfirm }: ItemOptionsModalProps) {
   const { t } = useTranslation();
   const money = useMoney();
-  // Single-select groups store one name; multi-select groups store a set.
+  // Single-select groups store one name; multi-select groups store a set;
+  // quantity groups store one "N unit" display string (see setQuantity).
   const [picked, setPicked] = useState<Record<string, string[]>>({});
+  // Raw digits typed per quantity group, kept separate from `picked` so the
+  // number input shows what was typed rather than the "N unit" display text.
+  const [quantityDrafts, setQuantityDrafts] = useState<Record<string, string>>({});
 
   const groups = useMemo(() => normalizeMenuOptions(item?.options), [item]);
   const selectedNames = useMemo(() => Object.values(picked).flat(), [picked]);
-  const surcharge = useMemo(() => modifiersSurchargeBaht(groups, selectedNames), [groups, selectedNames]);
-  const missing = useMemo(() => missingRequiredGroups(groups, selectedNames), [groups, selectedNames]);
+  const surcharge = useMemo(() => modifiersSurchargeBaht(groups, picked), [groups, picked]);
+  const missing = useMemo(() => missingRequiredGroups(groups, picked), [groups, picked]);
   const canConfirm = missing.length === 0;
 
   if (!item) return null;
@@ -42,14 +53,26 @@ export function ItemOptionsModal({ item, itemName, onClose, onConfirm }: ItemOpt
     });
   };
 
+  const setQuantity = (group: OptionGroup, raw: string) => {
+    const digits = raw.replace(/[^0-9]/g, '');
+    setQuantityDrafts((current) => ({ ...current, [group.group_name]: digits }));
+    const n = parseInt(digits, 10);
+    setPicked((current) => ({
+      ...current,
+      [group.group_name]: Number.isFinite(n) && n > 0 ? [`${n}${group.unit ? ` ${group.unit}` : ''}`] : [],
+    }));
+  };
+
   const handleConfirm = () => {
     if (!canConfirm) return;
     onConfirm(selectedNames, item.price + surcharge);
     setPicked({});
+    setQuantityDrafts({});
   };
 
   const handleClose = () => {
     setPicked({});
+    setQuantityDrafts({});
     onClose();
   };
 
@@ -66,23 +89,48 @@ export function ItemOptionsModal({ item, itemName, onClose, onConfirm }: ItemOpt
                   <Text style={styles.groupName}>{group.group_name}</Text>
                   {group.required && <Text style={styles.requiredTag}>{t('itemOptions.required')}</Text>}
                 </View>
-                <View style={styles.optionsRow}>
-                  {group.items.map((option) => {
-                    const active = (picked[group.group_name] ?? []).includes(option.name);
-                    return (
-                      <Pressable
-                        key={option.item_id}
-                        accessibilityRole="button"
-                        onPress={() => toggle(group.group_name, group.selection_mode, option.name)}
-                        style={[styles.optionChip, active && styles.optionChipActive]}>
-                        <Text style={[styles.optionChipText, active && styles.optionChipTextActive]}>
-                          {option.name}
-                          {option.price_delta > 0 ? ` +${money(option.price_delta)}` : ''}
-                        </Text>
-                      </Pressable>
-                    );
-                  })}
-                </View>
+                {group.selection_mode === 'quantity' ? (
+                  <View style={styles.optionsRow}>
+                    {QUANTITY_PRESETS.map((n) => {
+                      const active = quantityDrafts[group.group_name] === String(n);
+                      return (
+                        <Pressable
+                          key={n}
+                          accessibilityRole="button"
+                          onPress={() => setQuantity(group, String(n))}
+                          style={[styles.optionChip, active && styles.optionChipActive]}>
+                          <Text style={[styles.optionChipText, active && styles.optionChipTextActive]}>{n}</Text>
+                        </Pressable>
+                      );
+                    })}
+                    <TextInput
+                      value={quantityDrafts[group.group_name] ?? ''}
+                      onChangeText={(text) => setQuantity(group, text)}
+                      placeholder={t('itemOptions.customAmount')}
+                      placeholderTextColor={PosColors.textSecondary}
+                      keyboardType="numeric"
+                      style={styles.quantityInput}
+                    />
+                  </View>
+                ) : (
+                  <View style={styles.optionsRow}>
+                    {group.items.map((option) => {
+                      const active = (picked[group.group_name] ?? []).includes(option.name);
+                      return (
+                        <Pressable
+                          key={option.item_id}
+                          accessibilityRole="button"
+                          onPress={() => toggle(group.group_name, group.selection_mode as 'single' | 'multi', option.name)}
+                          style={[styles.optionChip, active && styles.optionChipActive]}>
+                          <Text style={[styles.optionChipText, active && styles.optionChipTextActive]}>
+                            {option.name}
+                            {option.price_delta > 0 ? ` +${money(option.price_delta)}` : ''}
+                          </Text>
+                        </Pressable>
+                      );
+                    })}
+                  </View>
+                )}
               </View>
             ))}
           </ScrollView>
@@ -182,6 +230,19 @@ const styles = StyleSheet.create({
   },
   optionChipTextActive: {
     color: PosColors.text,
+  },
+  quantityInput: {
+    width: 90,
+    height: 44,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: PosColors.border,
+    backgroundColor: PosColors.surfaceElevated,
+    paddingHorizontal: 12,
+    color: PosColors.text,
+    fontSize: 14,
+    fontWeight: '700',
+    textAlign: 'center',
   },
   footer: {
     borderTopWidth: 1,

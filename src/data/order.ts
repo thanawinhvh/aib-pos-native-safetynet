@@ -8,7 +8,9 @@ export type OrderLine = {
   modifiers: string[];
 };
 
-export const TAX_RATE = 0.085;
+// Thailand VAT default — actual rate/inclusive mode are staff-configurable
+// in Settings (see data/settings.ts) and passed in here, not read globally.
+export const DEFAULT_TAX_RATE = 0.07;
 
 function toCents(dollars: number): number {
   return Math.round(dollars * 100);
@@ -18,19 +20,32 @@ export function lineTotal(unitPrice: number, qty: number): number {
   return (toCents(unitPrice) * qty) / 100;
 }
 
-export function computeTotals(lines: OrderLine[]): {
+export function computeTotals(
+  lines: OrderLine[],
+  taxRate: number = DEFAULT_TAX_RATE,
+  taxInclusive: boolean = false
+): {
   subtotal: number;
   tax: number;
   total: number;
 } {
-  const subtotalCents = lines.reduce((sum, line) => sum + toCents(line.unitPrice) * line.qty, 0);
-  const taxCents = Math.round(subtotalCents * TAX_RATE);
-  const totalCents = subtotalCents + taxCents;
+  const lineTotalCents = lines.reduce((sum, line) => sum + toCents(line.unitPrice) * line.qty, 0);
 
+  if (taxInclusive) {
+    // Line prices already include tax — back it out of the total instead of adding on top.
+    const subtotalCents = Math.round(lineTotalCents / (1 + taxRate));
+    return {
+      subtotal: subtotalCents / 100,
+      tax: (lineTotalCents - subtotalCents) / 100,
+      total: lineTotalCents / 100,
+    };
+  }
+
+  const taxCents = Math.round(lineTotalCents * taxRate);
   return {
-    subtotal: subtotalCents / 100,
+    subtotal: lineTotalCents / 100,
     tax: taxCents / 100,
-    total: totalCents / 100,
+    total: (lineTotalCents + taxCents) / 100,
   };
 }
 

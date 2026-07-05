@@ -52,3 +52,83 @@ export async function loadStoredCurrency(): Promise<void> {
     // Ignore storage read failures and keep the default.
   }
 }
+
+// Tax settings — Thailand VAT defaults to 7%, but rate/inclusive/visible are
+// all staff-configurable since other locales or arrangements differ.
+export const STORED_TAX_RATE_KEY = 'pos-tax-rate-percent';
+export const STORED_TAX_INCLUSIVE_KEY = 'pos-tax-inclusive';
+export const STORED_TAX_VISIBLE_KEY = 'pos-tax-visible';
+
+let taxRatePercent = 7;
+let taxInclusive = false; // false = added on top of subtotal; true = already baked into item prices
+let taxVisible = true; // whether the order summary shows a separate tax line
+
+export function useTaxRatePercent(): number {
+  return useSyncExternalStore(subscribe, () => taxRatePercent);
+}
+
+export function useTaxInclusive(): boolean {
+  return useSyncExternalStore(subscribe, () => taxInclusive);
+}
+
+export function useTaxVisible(): boolean {
+  return useSyncExternalStore(subscribe, () => taxVisible);
+}
+
+export async function setTaxRatePercent(percent: number): Promise<void> {
+  if (!Number.isFinite(percent) || percent < 0) return;
+  taxRatePercent = percent;
+  listeners.forEach((listener) => listener());
+  try {
+    await AsyncStorage.setItem(STORED_TAX_RATE_KEY, String(percent));
+  } catch {
+    // Ignore storage write failures; the in-memory change still applies.
+  }
+}
+
+export async function setTaxInclusive(inclusive: boolean): Promise<void> {
+  taxInclusive = inclusive;
+  listeners.forEach((listener) => listener());
+  try {
+    await AsyncStorage.setItem(STORED_TAX_INCLUSIVE_KEY, inclusive ? '1' : '0');
+  } catch {
+    // Ignore storage write failures; the in-memory change still applies.
+  }
+}
+
+export async function setTaxVisible(visible: boolean): Promise<void> {
+  taxVisible = visible;
+  listeners.forEach((listener) => listener());
+  try {
+    await AsyncStorage.setItem(STORED_TAX_VISIBLE_KEY, visible ? '1' : '0');
+  } catch {
+    // Ignore storage write failures; the in-memory change still applies.
+  }
+}
+
+export async function loadStoredTaxSettings(): Promise<void> {
+  try {
+    const [storedRate, storedInclusive, storedVisible] = await Promise.all([
+      AsyncStorage.getItem(STORED_TAX_RATE_KEY),
+      AsyncStorage.getItem(STORED_TAX_INCLUSIVE_KEY),
+      AsyncStorage.getItem(STORED_TAX_VISIBLE_KEY),
+    ]);
+    let changed = false;
+    const rate = storedRate == null ? NaN : parseFloat(storedRate);
+    if (!Number.isNaN(rate) && rate !== taxRatePercent) {
+      taxRatePercent = rate;
+      changed = true;
+    }
+    if (storedInclusive != null && (storedInclusive === '1') !== taxInclusive) {
+      taxInclusive = storedInclusive === '1';
+      changed = true;
+    }
+    if (storedVisible != null && (storedVisible === '1') !== taxVisible) {
+      taxVisible = storedVisible === '1';
+      changed = true;
+    }
+    if (changed) listeners.forEach((listener) => listener());
+  } catch {
+    // Ignore storage read failures and keep the defaults.
+  }
+}

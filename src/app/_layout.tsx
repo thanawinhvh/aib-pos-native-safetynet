@@ -4,7 +4,7 @@ import { useEffect } from 'react';
 import { useColorScheme } from 'react-native';
 
 import { AnimatedSplashOverlay } from '@/components/animated-icon';
-import { loadStoredCurrency } from '@/data/settings';
+import { loadStoredCurrency, loadStoredTaxSettings } from '@/data/settings';
 import { loadStoredLanguage } from '@/i18n';
 
 SplashScreen.preventAutoHideAsync();
@@ -15,6 +15,7 @@ export default function RootLayout() {
   useEffect(() => {
     loadStoredLanguage();
     loadStoredCurrency();
+    loadStoredTaxSettings();
   }, []);
 
   return (

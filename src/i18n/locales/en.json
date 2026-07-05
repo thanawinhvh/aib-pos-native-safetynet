@@ -28,7 +28,8 @@
     "currentOrder": "CURRENT ORDER",
     "table": "Table {{n}}",
     "subtotal": "Subtotal",
-    "tax": "Tax (8.5%)",
+    "tax": "Tax ({{rate}}%)",
+    "taxInclusive": "Tax ({{rate}}% incl.)",
     "total": "Total",
     "sendToKitchen": "SEND TO KITCHEN",
     "payAndPrint": "PAY & PRINT RECEIPT",
@@ -74,6 +75,12 @@
       "thb": "Baht",
       "usd": "Dollar"
     },
+    "tax": "Tax",
+    "taxMode": {
+      "exclusive": "Exclusive",
+      "inclusive": "Inclusive"
+    },
+    "showTax": "Show tax line",
     "pagesLabel": "Manage",
     "pages": {
       "bills": "Bills",
@@ -150,7 +157,8 @@
   },
   "itemOptions": {
     "required": "Required",
-    "addToOrder": "ADD TO ORDER"
+    "addToOrder": "ADD TO ORDER",
+    "customAmount": "Custom"
   },
   "billDetail": {
     "loadError": "Couldn't load this bill.",
