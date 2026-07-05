@@ -101,7 +101,7 @@
       "paid": "Paid",
       "cancelled": "Cancelled"
     },
-    "searchPlaceholder": "Search table or customer",
+    "searchPlaceholder": "Search table",
     "loading": "Loading bills...",
     "loadError": "Couldn't load bills.",
     "retry": "Retry",
@@ -147,6 +147,26 @@
     "cancel": "Cancel",
     "save": "Save",
     "saving": "Saving..."
+  },
+  "billDetail": {
+    "loadError": "Couldn't load this bill.",
+    "noItems": "No active items on this bill.",
+    "void": "Void",
+    "voidConfirmTitle": "Void this item?",
+    "voidConfirmMessage": "This will remove {{name}} from the bill and the kitchen ticket.",
+    "voidConfirmButton": "Void item",
+    "discount": "Discount",
+    "discountTitle": "Apply Discount",
+    "discountType": {
+      "percent": "Percent",
+      "flat": "Flat (baht)"
+    },
+    "apply": "Apply",
+    "merge": "Merge",
+    "mergeTitle": "Merge into which table?",
+    "reprint": "Reprint",
+    "reprintSentTitle": "Sent to kitchen printer",
+    "reprintSentMessage": "The kitchen ticket has been re-queued."
   },
   "reports": {
     "title": "Reports",

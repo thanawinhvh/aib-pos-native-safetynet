@@ -101,7 +101,7 @@
       "paid": "จ่ายแล้ว",
       "cancelled": "ยกเลิก"
     },
-    "searchPlaceholder": "ค้นหาโต๊ะหรือชื่อลูกค้า",
+    "searchPlaceholder": "ค้นหาโต๊ะ",
     "loading": "กำลังโหลดบิล...",
     "loadError": "โหลดบิลไม่สำเร็จ",
     "retry": "ลองอีกครั้ง",
@@ -147,6 +147,26 @@
     "cancel": "ยกเลิก",
     "save": "บันทึก",
     "saving": "กำลังบันทึก..."
+  },
+  "billDetail": {
+    "loadError": "โหลดบิลนี้ไม่สำเร็จ",
+    "noItems": "ไม่มีรายการที่ยังใช้งานในบิลนี้",
+    "void": "ยกเลิก",
+    "voidConfirmTitle": "ยกเลิกรายการนี้หรือไม่",
+    "voidConfirmMessage": "การดำเนินการนี้จะลบ {{name}} ออกจากบิลและใบสั่งครัว",
+    "voidConfirmButton": "ยกเลิกรายการ",
+    "discount": "ส่วนลด",
+    "discountTitle": "ใส่ส่วนลด",
+    "discountType": {
+      "percent": "เปอร์เซ็นต์",
+      "flat": "จำนวนเงิน (บาท)"
+    },
+    "apply": "ใช้ส่วนลด",
+    "merge": "รวมบิล",
+    "mergeTitle": "รวมเข้ากับโต๊ะไหน",
+    "reprint": "พิมพ์ซ้ำ",
+    "reprintSentTitle": "ส่งไปยังเครื่องพิมพ์ครัวแล้ว",
+    "reprintSentMessage": "ใบสั่งครัวถูกส่งเข้าคิวพิมพ์ใหม่แล้ว"
   },
   "reports": {
     "title": "รายงาน",

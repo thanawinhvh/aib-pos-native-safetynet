@@ -55,19 +55,15 @@ function RefreshIcon({ size = 18, color = PosColors.text }: { size?: number; col
   );
 }
 
-// ── local API shape — richer than data/order.ts's BillSummary, matching the
-// actual GET /api/bills response documented for this page. ─────────────────
+// GET /api/bills is constrained server-side to schemas.BillSummary — only
+// these 5 fields actually come through on the wire (subtotal/discount/
+// customer_name/payment_method are selected in the backend's SQL but get
+// silently dropped by FastAPI's response_model filtering).
 type Bill = {
   id: string;
   table_no: string;
-  customer_name: string;
-  order_type: string;
   status: 'open' | 'paid' | 'cancelled' | 'pending_confirm' | 'voided';
-  subtotal: number;
-  discount: number;
   total: number;
-  payment_method: string | null;
-  metadata: unknown;
   created_at: string;
 };
 
@@ -123,10 +119,7 @@ export default function BillsScreen() {
     return bills.filter((bill) => {
       if (filter !== 'all' && bill.status !== filter) return false;
       if (query.length === 0) return true;
-      return (
-        bill.table_no?.toLowerCase().includes(query) ||
-        bill.customer_name?.toLowerCase().includes(query)
-      );
+      return bill.table_no?.toLowerCase().includes(query);
     });
   }, [bills, filter, search]);
 
@@ -250,14 +243,14 @@ export default function BillsScreen() {
             const isOpen = item.status === 'open';
             const rowBusy = busyId === item.id;
             return (
-              <View style={styles.row}>
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => router.push({ pathname: '/bill-detail', params: { billId: item.id } })}
+                style={styles.row}>
                 <View style={styles.rowMain}>
                   <Text style={styles.rowTable}>
                     {item.table_no ? t('order.table', { n: item.table_no }) : `#${item.id.slice(0, 8)}`}
                   </Text>
-                  {item.customer_name ? (
-                    <Text style={styles.rowCustomer}>{item.customer_name}</Text>
-                  ) : null}
                   <Text style={styles.rowTime}>{formatTime(item.created_at)}</Text>
                 </View>
 
@@ -269,11 +262,6 @@ export default function BillsScreen() {
 
                 <View style={styles.rowAmount}>
                   <Text style={styles.rowTotal}>{money(item.total / 100)}</Text>
-                  {item.status === 'paid' && item.payment_method ? (
-                    <Text style={styles.rowPaymentMethod}>
-                      {t(`payment.method.${item.payment_method}`, { defaultValue: item.payment_method })}
-                    </Text>
-                  ) : null}
                 </View>
 
                 {isOpen ? (
@@ -296,7 +284,7 @@ export default function BillsScreen() {
                 ) : (
                   <View style={styles.rowActionsSpacer} />
                 )}
-              </View>
+              </Pressable>
             );
           }}
         />
