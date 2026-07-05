@@ -29,15 +29,15 @@ Given by the user 2026-07-06. Tracked here so status survives across sessions an
 ## 4. ทีมงาน — Team Management
 - [x] จัดการพนักงาน / บทบาท — `staff-login.tsx` + `staff-manage.tsx`
 
-## 5. AI & MUSIC — not started, different surface entirely
-All of these are aib_v2 SaaS/billing/AI-avatar features (`MusicCreate.tsx`, `HeyGenWaitress.tsx`, `SimliWaitress.tsx`, `ai.py`, `ai_stt.py`, `ai_tts.py`, `musegen_client.py`, `livekit_token.py`) — third-party API integrations (HeyGen / Simli / LiveKit / TTS-STT), not tablet POS screens. **Scope needs clarification before starting any of these.**
-- [ ] MuseGen เครดิต/เดือน (reset)
-- [ ] MuseGen Bonus ตอนสมัคร (ไม่หมดอายุ)
-- [ ] เติมเครดิตเพิ่มเอง (Top-up)
-- [ ] Exclusive Song (เพลงประจำร้าน)
-- [ ] AI Waitress น้องไอบี้
-- [ ] AI Voice (นาที/เดือน)
-- [ ] Teach AI (สอน AI รู้จักร้าน)
+## 5. AI & MUSIC
+**Correction (2026-07-06):** AI Music/MuseGen IS meant to be a native tab in aib-pos-native itself — the user's explicit intent is a differentiator feature ("no other POS has AI music generation built in"), with a real in-app music player, not just an admin-side billing concern. Full build spec written to `AI_MUSIC_BUILD_SPEC.md` (self-contained handoff prompt for the user's VS Code AI tool) after deep-reading aib_v2's `Music.tsx`/`MusicCreate.tsx`/`JingleCreate.tsx`/`music.py`/`musegen_client.py`/`auth.py` (~3300 lines total). Key findings: real generation/credit endpoints live in `auth.py` not `music.py`; MuseGen (backed by Suno) needs a 3rd auth mechanism (JWT w/ `musegen_token` claim); polling timeout must be 6 minutes (Suno takes 2-5 min, a prior 60s timeout was empirically too short); "Exclusive Song" flag doesn't exist anywhere in aib_v2 yet (needs new backend work, a blocker); top-up has no real payment processor wired up (money-safety gap); `JingleCreate.tsx` may be dead/duplicate code.
+- [ ] MuseGen เครดิต/เดือน (reset) — tablet feature, needs credit-balance display + consumption wired in
+- [ ] MuseGen Bonus ตอนสมัคร (ไม่หมดอายุ) — tablet feature
+- [ ] เติมเครดิตเพิ่มเอง (Top-up) — tablet feature, needs a payment flow (likely reuses existing PromptPay/card patterns)
+- [ ] Exclusive Song (เพลงประจำร้าน) — tablet feature, the generation flow + in-app player
+- [ ] AI Waitress น้องไอบี้ — still unclear if this is meant as a tablet feature too, or stays admin/customer-web-only; not yet asked
+- [ ] AI Voice (นาที/เดือน) — tied to AI Waitress, same open question
+- [ ] Teach AI (สอน AI รู้จักร้าน) — tied to AI Waitress, same open question
 
 ## 6. ONLINE & DELIVERY — mostly a different surface
 - [ ] Exclusive Website (หน้าร้าน) — aib_v2's own public site, not a tablet screen
