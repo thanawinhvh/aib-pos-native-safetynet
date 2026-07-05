@@ -1,3 +1,6 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useSyncExternalStore } from 'react';
+
 import { apiDelete, apiGet, apiPatch, apiPost } from '@/api/client';
 
 export type MenuItem = {
@@ -70,12 +73,59 @@ export type MenuItemInput = {
   promo_discount?: { type: string; value: number } | null;
 };
 
+// Offline resilience: the menu rarely changes minute-to-minute, so a stale
+// cached copy is far better than a hard failure when the tablet's Wi-Fi
+// drops mid-shift. Cache-then-fallback, not cache-first — a live fetch
+// always wins when the network is up, so staff never act on stale prices
+// on purpose.
+const MENU_CACHE_KEY = 'pos-menu-cache-v1';
+const CATEGORIES_CACHE_KEY = 'pos-categories-cache-v1';
+
+let isOffline = false;
+const offlineListeners = new Set<() => void>();
+
+function setOffline(value: boolean) {
+  if (isOffline === value) return;
+  isOffline = value;
+  offlineListeners.forEach((l) => l());
+}
+
+/** True once a fetch has fallen back to the cached menu/categories. */
+export function useMenuOffline(): boolean {
+  return useSyncExternalStore(
+    (listener) => {
+      offlineListeners.add(listener);
+      return () => offlineListeners.delete(listener);
+    },
+    () => isOffline
+  );
+}
+
+async function cacheThenFallback<T>(
+  cacheKey: string,
+  fetcher: () => Promise<T>
+): Promise<T> {
+  try {
+    const data = await fetcher();
+    setOffline(false);
+    AsyncStorage.setItem(cacheKey, JSON.stringify(data)).catch(() => {});
+    return data;
+  } catch (err) {
+    const cached = await AsyncStorage.getItem(cacheKey);
+    if (cached) {
+      setOffline(true);
+      return JSON.parse(cached) as T;
+    }
+    throw err;
+  }
+}
+
 export function fetchMenu(): Promise<MenuItem[]> {
-  return apiGet<MenuItem[]>('/api/menu');
+  return cacheThenFallback(MENU_CACHE_KEY, () => apiGet<MenuItem[]>('/api/menu'));
 }
 
 export function fetchCategories(): Promise<MenuCategory[]> {
-  return apiGet<MenuCategory[]>('/api/menu/categories');
+  return cacheThenFallback(CATEGORIES_CACHE_KEY, () => apiGet<MenuCategory[]>('/api/menu/categories'));
 }
 
 export function createMenuItem(input: MenuItemInput): Promise<MenuItem> {

@@ -22,7 +22,8 @@
     "chefsPick": "Chef's Pick",
     "loading": "Loading menu...",
     "loadError": "Couldn't load the menu.",
-    "retry": "Retry"
+    "retry": "Retry",
+    "offline": "OFFLINE"
   },
   "order": {
     "currentOrder": "CURRENT ORDER",

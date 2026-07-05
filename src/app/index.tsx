@@ -13,7 +13,7 @@ import { OrderPanel } from '@/components/pos/order-panel';
 import { PaymentModal } from '@/components/pos/payment-modal';
 import { SettingsModal } from '@/components/pos/settings-modal';
 import { PosColors } from '@/constants/theme';
-import { fetchCategories, fetchMenu, MenuCategory, MenuItem } from '@/data/menu';
+import { fetchCategories, fetchMenu, MenuCategory, MenuItem, useMenuOffline } from '@/data/menu';
 import { normalizeMenuOptions } from '@/data/menu-options';
 import {
   addOrderItem,
@@ -88,6 +88,7 @@ export default function PosScreen() {
   const [showTables, setShowTables] = useState(false);
   const [openBillsList, setOpenBillsList] = useState<BillSummary[]>([]);
   const [optionsItem, setOptionsItem] = useState<MenuItem | null>(null);
+  const isMenuOffline = useMenuOffline();
 
   // Bookings screen passes presetTable when the user taps "Open table".
   // We dedupe on presetTick (unique per press), not presetTable's value —
@@ -112,18 +113,24 @@ export default function PosScreen() {
     async function load() {
       setLoading(true);
       setError(false);
+      // Split from the shift check: fetchMenu/fetchCategories fall back to a
+      // cached copy when offline (see data/menu.ts), but a shift check truly
+      // needs a live connection — bundling them in one Promise.all would let
+      // a shift-check failure blow away a perfectly good cached menu.
       try {
-        const [menuData, categoryData, currentShift] = await Promise.all([
-          fetchMenu(),
-          fetchCategories(),
-          getCurrentShift(),
-        ]);
+        const [menuData, categoryData] = await Promise.all([fetchMenu(), fetchCategories()]);
         if (cancelled) return;
         setMenu(menuData);
         setCategories(categoryData);
-        setShift(currentShift);
       } catch {
         if (!cancelled) setError(true);
+      }
+      try {
+        const currentShift = await getCurrentShift();
+        if (!cancelled) setShift(currentShift);
+      } catch {
+        // offline or backend down — leave shift state as-is rather than
+        // treating it as a menu-load failure
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -377,7 +384,14 @@ export default function PosScreen() {
 
       <View style={styles.center}>
         <View style={styles.centerHeader}>
-          <Text style={styles.title}>{headerTitle}</Text>
+          <View style={styles.titleRow}>
+            <Text style={styles.title}>{headerTitle}</Text>
+            {isMenuOffline && (
+              <View style={styles.offlineBadge}>
+                <Text style={styles.offlineBadgeText}>{t('menu.offline')}</Text>
+              </View>
+            )}
+          </View>
           <Text style={styles.subtitle}>
             {t('menu.itemsAvailable', { count: filteredItems.length })}
           </Text>
@@ -525,10 +539,29 @@ const styles = StyleSheet.create({
     paddingBottom: 12,
     gap: 4,
   },
+  titleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+  },
   title: {
     color: PosColors.text,
     fontSize: 36,
     fontWeight: '800',
+  },
+  offlineBadge: {
+    paddingHorizontal: 10,
+    height: 26,
+    borderRadius: 999,
+    backgroundColor: '#3a2f14',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  offlineBadgeText: {
+    color: '#F5B84E',
+    fontSize: 12,
+    fontWeight: '800',
+    letterSpacing: 0.3,
   },
   subtitle: {
     color: PosColors.textSecondary,
