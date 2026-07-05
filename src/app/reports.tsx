@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Path, Svg } from 'react-native-svg';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 
-import { apiGet } from '@/api/client';
+import { apiGet, apiPost } from '@/api/client';
 import { ChartIcon } from '@/components/pos/icons';
 import { PosColors } from '@/constants/theme';
 import { useMoney } from '@/data/settings';
@@ -86,6 +86,11 @@ export default function ReportsScreen() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
   const [reloadToken, setReloadToken] = useState(0);
+  const [morningReport, setMorningReport] = useState<{
+    loading: boolean;
+    text: string | null;
+    error: boolean;
+  }>({ loading: false, text: null, error: false });
 
   useEffect(() => {
     let cancelled = false;
@@ -116,6 +121,31 @@ export default function ReportsScreen() {
 
   const refresh = useCallback(() => setReloadToken((n) => n + 1), []);
 
+  const triggerMorningReport = async () => {
+    setMorningReport({ loading: true, text: null, error: false });
+    try {
+      const result = await apiPost<{ summary: { report_text: string } }>('/api/reports/daily_close', {});
+      setMorningReport({ loading: false, text: result.summary.report_text, error: false });
+    } catch {
+      setMorningReport({ loading: false, text: null, error: true });
+    }
+  };
+
+  const exportCsv = () => {
+    if (!summary || !charts) return;
+    const rows = [
+      ['Section', 'Key', 'Value'],
+      ['Summary', 'Date', summary.date],
+      ['Summary', 'Bills', String(summary.bill_count)],
+      ['Summary', 'Open Bills', String(summary.open_bills)],
+      ['Summary', 'Total Paid', String(summary.total_paid)],
+      ...charts.hourly.map((h) => ['Hourly', String(h.hour) + ':00', String(h.baht)]),
+      ...charts.top_items.map((item, i) => ['Top Items', String(i + 1), `${item.name} x${item.qty}`]),
+    ];
+    const csv = rows.map((r) => r.map((c) => `"${c.replace(/"/g, '""')}"`).join(',')).join('\n');
+    Share.share({ message: csv, title: `sales-${summary.date}.csv` });
+  };
+
   const maxHourlyBaht = Math.max(1, ...(charts?.hourly.map((h) => h.baht) ?? [0]));
 
   return (
@@ -132,6 +162,13 @@ export default function ReportsScreen() {
           <ChartIcon size={22} color={PosColors.textSecondary} />
           <Text style={styles.title}>{t('reports.title')}</Text>
         </View>
+        <Pressable
+          accessibilityRole="button"
+          disabled={!summary || !charts}
+          onPress={exportCsv}
+          style={[styles.iconButton, (!summary || !charts) && { opacity: 0.4 }]}>
+          <Text style={styles.csvButtonText}>{t('reports.exportCsv')}</Text>
+        </Pressable>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={t('reports.refresh')}
@@ -261,6 +298,34 @@ export default function ReportsScreen() {
                   );
                 })}
               </View>
+            )}
+          </View>
+          <View style={styles.section}>
+            <Text style={styles.sectionTitle}>{t('reports.morningTitle')}</Text>
+            <Pressable
+              accessibilityRole="button"
+              onPress={triggerMorningReport}
+              disabled={morningReport.loading}
+              style={[styles.morningButton, morningReport.loading && { opacity: 0.5 }]}>
+              <Text style={styles.morningButtonText}>
+                {morningReport.loading ? t('reports.morningGenerating') : t('reports.morningGenerate')}
+              </Text>
+            </Pressable>
+            {morningReport.error && (
+              <Text style={styles.messageText}>{t('reports.morningError')}</Text>
+            )}
+            {morningReport.text && (
+              <>
+                <View style={styles.morningTextBox}>
+                  <Text style={styles.morningText}>{morningReport.text}</Text>
+                </View>
+                <Pressable
+                  accessibilityRole="button"
+                  onPress={() => Share.share({ message: morningReport.text! })}
+                  style={styles.shareButton}>
+                  <Text style={styles.shareButtonText}>{t('reports.morningShare')}</Text>
+                </Pressable>
+              </>
             )}
           </View>
         </ScrollView>
@@ -466,5 +531,49 @@ const styles = StyleSheet.create({
   },
   varianceNegative: {
     color: '#F87171',
+  },
+  csvButtonText: {
+    color: PosColors.textSecondary,
+    fontSize: 13,
+    fontWeight: '700',
+  },
+  morningButton: {
+    height: 48,
+    borderRadius: 12,
+    backgroundColor: PosColors.purple,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  morningButtonText: {
+    color: PosColors.text,
+    fontSize: 15,
+    fontWeight: '700',
+  },
+  morningTextBox: {
+    backgroundColor: PosColors.surfaceElevated,
+    borderWidth: 1,
+    borderColor: PosColors.border,
+    borderRadius: 12,
+    padding: 14,
+  },
+  morningText: {
+    color: PosColors.text,
+    fontSize: 14,
+    fontFamily: 'monospace',
+    lineHeight: 22,
+  },
+  shareButton: {
+    height: 44,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: PosColors.border,
+    backgroundColor: PosColors.surfaceElevated,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  shareButtonText: {
+    color: PosColors.text,
+    fontSize: 14,
+    fontWeight: '700',
   },
 });

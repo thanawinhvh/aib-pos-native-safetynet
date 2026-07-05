@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Modal, Pressable, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
 
-import { ChartIcon, ForkKnifeIcon, GridIcon, ReceiptIcon, SlidersIcon } from '@/components/pos/icons';
+import { ChartIcon, DrinkIcon, ForkKnifeIcon, GridIcon, PeopleIcon, ReceiptIcon, SlidersIcon } from '@/components/pos/icons';
 import { PosColors } from '@/constants/theme';
 import {
   CurrencySymbol,
@@ -31,6 +31,12 @@ const PAGES = [
   { href: '/menu-manage', labelKey: 'settings.pages.menuManage', Icon: GridIcon },
   { href: '/reports', labelKey: 'settings.pages.reports', Icon: ChartIcon },
   { href: '/category-manage', labelKey: 'settings.pages.categoryManage', Icon: SlidersIcon },
+  { href: '/bar-monitor', labelKey: 'settings.pages.barMonitor', Icon: DrinkIcon },
+  { href: '/customer-display', labelKey: 'settings.pages.customerDisplay', Icon: PeopleIcon },
+  { href: '/bookings', labelKey: 'settings.pages.bookings', Icon: PeopleIcon },
+  { href: '/stock', labelKey: 'settings.pages.stock', Icon: GridIcon },
+  { href: '/staff-login', labelKey: 'settings.pages.staffManage', Icon: PeopleIcon },
+  { href: '/buffet-manage', labelKey: 'settings.pages.buffetManage', Icon: ForkKnifeIcon },
 ] as const;
 
 export function SettingsModal({ visible, onClose, onCloseShift }: SettingsModalProps) {

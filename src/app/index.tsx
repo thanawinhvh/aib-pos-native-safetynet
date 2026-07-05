@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Alert, FlatList, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
@@ -87,6 +88,20 @@ export default function PosScreen() {
   const [showTables, setShowTables] = useState(false);
   const [openBillsList, setOpenBillsList] = useState<BillSummary[]>([]);
   const [optionsItem, setOptionsItem] = useState<MenuItem | null>(null);
+
+  // Bookings screen passes presetTable when the user taps "Open table".
+  // We use a ref to consume it exactly once per navigation, since
+  // useLocalSearchParams stays live while the screen is mounted.
+  const { presetTable } = useLocalSearchParams<{ presetTable?: string }>();
+  const appliedPresetRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (!presetTable || presetTable === appliedPresetRef.current) return;
+    appliedPresetRef.current = presetTable;
+    setTableNo(presetTable);
+    setOrderLines([]);
+    setBillId(null);
+    setSentLines({});
+  }, [presetTable]);
 
   useEffect(() => {
     let cancelled = false;
@@ -466,6 +481,7 @@ export default function PosScreen() {
 
       <PaymentModal
         visible={showPayment}
+        billId={billId}
         totalBaht={computeTotals(orderLines, taxRatePercent / 100, taxInclusive).total}
         onCancel={() => setShowPayment(false)}
         onConfirm={handleConfirmPayment}
