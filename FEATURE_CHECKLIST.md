@@ -8,18 +8,18 @@ Given by the user 2026-07-06. Tracked here so status survives across sessions an
 - [~] จัดการโต๊ะ / โซน — table switching + open-tables list exists; no "zone" grouping concept exists in aib_v2 either (checked backend routes, nothing zone-related found)
 - [x] เปิด-ปิดกะ — shift gate + close-shift modal in `index.tsx`
 - [x] ชำระเงินสด / PromptPay QR — `payment-modal.tsx`
-- [~] บัตรเครดิต / ตรวจสลิปอัตโนมัติ — `credit_card` is already a payment method option; automatic slip verification is NOT wired in. aib_v2 has a real `core/aib_core/payments/slip_verify.py` module that aib-pos-native doesn't call yet.
+- [~] บัตรเครดิต / ตรวจสลิปอัตโนมัติ — `credit_card` is already a payment method option. **Checked further (2026-07-06): this is currently blocked, not just unwired.** `verify_slip()` (`payments/slip_verify.py`, a real 4-strategy cascade: local QR → GPT Vision → Slip2GO → Thunder) is only ever called from two CUSTOMER-facing surfaces — `pub_checkout.py`'s public `POST /checkout/{table_token}/slip` (no staff auth, keyed by table token) and `line_bot.py`'s LINE chat handler. There is no staff/tenant-authed endpoint anywhere in aib_v2 that a POS tablet could call to verify a slip a customer shows the cashier at the counter. Building this needs a new `aib_v2` backend endpoint (e.g. `POST /api/bills/{id}/verify-slip` using the existing staff JWT + X-API-Key auth, wrapping the same `verify_slip()`), which this session can't add.
 - [x] Buffet Mode — `buffet-manage.tsx`
 - [x] การจอง (Bookings) — `bookings.tsx` (AsyncStorage-only; no backend endpoint exists for this in aib_v2 either)
 
 ## 2. จอแสดงผล — Display Screens
 - [x] Kitchen Display (KDS) — `kitchen.tsx`
 - [x] Bar Monitor — `bar-monitor.tsx`
-- [ ] QR Menu สำหรับลูกค้า — not built. aib_v2 has `PublicMenu.tsx` / `pub_menu.py` as a separate customer-phone web surface, not a tablet screen. **Needs scope clarification**: does the tablet need to *display/print* a QR linking there, or is this asking about the public menu page itself (which already exists in aib_v2)?
+- [ ] QR Menu สำหรับลูกค้า — not built. aib_v2 has `PublicMenu.tsx` / `pub_menu.py` as a separate customer-phone web surface, not a tablet screen. **Checked further (2026-07-06):** the public menu route is `/m/:slug` (per-restaurant) in aib_v2's frontend, plus a separate per-table token system (`pub_table.py`'s `GET /api/pub/qr/{token}` and `table-token/{token}`) for table-specific ordering sessions. Blocked on two things: (1) pos-native has no current way to look up *this tenant's* slug or generate/resolve a table token — would need a new/existing aib_v2 endpoint exposing it, not found in the files checked; (2) rendering an actual scannable QR code needs a QR-generation library (`qrcode` in the reference web app), a new dependency this sandbox can't install (no network access to npm). A tablet-side "show/print the customer menu link" screen is buildable once (1) is resolved — could fall back to a plain selectable-text URL (matching the pattern already used for the Delivery rider-app link) instead of an actual QR image if a library still isn't available.
 - [x] Customer Display (จอโต๊ะ) — `customer-display.tsx`
 
 ## 3. INVENTORY & รายงาน
-- [~] Dashboard & KPI — aib_v2's `Dashboard.tsx` is 1117 lines, far more elaborate than the summary cards in `reports.tsx`. Not at parity.
+- [~] Dashboard & KPI — aib_v2's `Dashboard.tsx` is 1117 lines, far more elaborate than the summary cards in `reports.tsx`. Not at parity. **Incremental improvement 2026-07-06** (commit `8a1b2f5`): added an Avg. Bill card and a "±N% vs yesterday" delta on the Total Paid card, both derived from data the existing endpoints already return (no new backend) — `GET /api/reports/charts` already accepted a `date` param that wasn't being used for a comparison day. Verified by mocking `window.fetch` for both a positive and negative delta. Still a large gap to full `Dashboard.tsx` parity, but a real, low-risk step.
 - [x] รายงานยอดขาย — `reports.tsx`
 - [x] Morning Report — `reports.tsx` (`POST /api/reports/daily_close`)
 - [~] Export PDF / CSV — CSV done (`reports.tsx`, via `Share.share()`); PDF export not found anywhere, including in aib_v2 itself
