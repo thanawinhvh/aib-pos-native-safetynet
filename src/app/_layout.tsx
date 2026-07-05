@@ -4,6 +4,7 @@ import { useEffect } from 'react';
 import { useColorScheme } from 'react-native';
 
 import { AnimatedSplashOverlay } from '@/components/animated-icon';
+import { loadStoredStaffSession } from '@/data/auth';
 import { loadStoredCurrency, loadStoredTaxSettings } from '@/data/settings';
 import { loadStoredLanguage } from '@/i18n';
 
@@ -16,6 +17,7 @@ export default function RootLayout() {
     loadStoredLanguage();
     loadStoredCurrency();
     loadStoredTaxSettings();
+    loadStoredStaffSession();
   }, []);
 
   return (

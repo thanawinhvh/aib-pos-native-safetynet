@@ -292,6 +292,7 @@ export default function BillsScreen() {
 
       <PaymentModal
         visible={payTarget !== null}
+        billId={payTarget?.id ?? null}
         totalBaht={(payTarget?.total ?? 0) / 100}
         onCancel={() => setPayTarget(null)}
         onConfirm={handleConfirmPayment}

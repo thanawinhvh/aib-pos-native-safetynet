@@ -123,3 +123,20 @@ export function payBill(
 export function printReceipt(billId: string): Promise<unknown> {
   return apiPost(`/api/printer/receipt/${billId}`, {});
 }
+
+export type PromptPayQr = {
+  bill_id: string;
+  table: string;
+  amount_baht: number;
+  promptpay_id: string;
+  qr_payload: string;
+  qr_png_base64: string;
+  qr_data_uri: string;
+};
+
+// 422s (via apiGet's thrown Error) if the restaurant has no promptpay_id
+// configured — the payment modal should fall back to the plain method
+// selector in that case rather than blocking cash/card payment.
+export function fetchPromptPayQr(billId: string): Promise<PromptPayQr> {
+  return apiGet<PromptPayQr>(`/api/payments/qr/${billId}`);
+}

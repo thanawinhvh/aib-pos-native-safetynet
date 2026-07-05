@@ -1,13 +1,14 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Modal, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Image, Modal, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { PosColors } from '@/constants/theme';
-import { PaymentMethod } from '@/data/order';
+import { fetchPromptPayQr, PaymentMethod } from '@/data/order';
 import { useMoney } from '@/data/settings';
 
 type PaymentModalProps = {
   visible: boolean;
+  billId: string | null;
   totalBaht: number;
   onCancel: () => void;
   onConfirm: (method: PaymentMethod, amountSatang: number) => void;
@@ -16,11 +17,48 @@ type PaymentModalProps = {
 
 const METHODS: PaymentMethod[] = ['cash', 'credit_card', 'promptpay'];
 
-export function PaymentModal({ visible, totalBaht, onCancel, onConfirm, busy = false }: PaymentModalProps) {
+export function PaymentModal({
+  visible,
+  billId,
+  totalBaht,
+  onCancel,
+  onConfirm,
+  busy = false,
+}: PaymentModalProps) {
   const { t } = useTranslation();
   const money = useMoney();
   const [method, setMethod] = useState<PaymentMethod>('cash');
   const [receivedInput, setReceivedInput] = useState('');
+  const [qrDataUri, setQrDataUri] = useState<string | null>(null);
+  const [qrError, setQrError] = useState(false);
+  const [qrLoading, setQrLoading] = useState(false);
+
+  // Fetch the real PromptPay QR (pre-filled with the bill total) the moment
+  // staff picks that method — the restaurant may have no promptpay_id
+  // configured, in which case fall back silently to the plain method label.
+  useEffect(() => {
+    if (!visible || method !== 'promptpay' || !billId) {
+      setQrDataUri(null);
+      setQrError(false);
+      return;
+    }
+    let cancelled = false;
+    setQrLoading(true);
+    setQrError(false);
+    fetchPromptPayQr(billId)
+      .then((qr) => {
+        if (!cancelled) setQrDataUri(qr.qr_data_uri);
+      })
+      .catch(() => {
+        if (!cancelled) setQrError(true);
+      })
+      .finally(() => {
+        if (!cancelled) setQrLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [visible, method, billId]);
 
   const totalSatang = Math.round(totalBaht * 100);
   const receivedSatang = Math.round((parseFloat(receivedInput || '0') || 0) * 100);
@@ -77,6 +115,16 @@ export function PaymentModal({ visible, totalBaht, onCancel, onConfirm, busy = f
                 </Text>
               ) : null}
             </>
+          ) : method === 'promptpay' ? (
+            <View style={styles.qrBox}>
+              {qrLoading ? (
+                <Text style={styles.qrStatusText}>{t('payment.qrLoading')}</Text>
+              ) : qrDataUri ? (
+                <Image source={{ uri: qrDataUri }} style={styles.qrImage} resizeMode="contain" />
+              ) : (
+                <Text style={styles.qrStatusText}>{t('payment.qrUnavailable')}</Text>
+              )}
+            </View>
           ) : null}
 
           <View style={styles.actions}>
@@ -172,6 +220,26 @@ const styles = StyleSheet.create({
     color: PosColors.green,
     fontSize: 13,
     fontWeight: '700',
+  },
+  qrBox: {
+    height: 200,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: PosColors.surfaceElevated,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: PosColors.border,
+  },
+  qrImage: {
+    width: 180,
+    height: 180,
+    borderRadius: 8,
+  },
+  qrStatusText: {
+    color: PosColors.textSecondary,
+    fontSize: 13,
+    textAlign: 'center',
+    paddingHorizontal: 16,
   },
   actions: {
     flexDirection: 'row',

@@ -59,6 +59,68 @@ export async function apiDelete<T>(path: string): Promise<T> {
   return handleResponse<T>(res);
 }
 
+// Staff-level auth (login/staff management) rides on top of the tenant
+// X-API-Key, not instead of it — aib_v2's TenancyMiddleware resolves the
+// tenant from either header, and staff routes additionally check the JWT's
+// role claim. Token lives in memory + AsyncStorage (see data/auth.ts).
+let authToken: string | null = null;
+
+export function setAuthToken(token: string | null): void {
+  authToken = token;
+}
+
+export function getAuthToken(): string | null {
+  return authToken;
+}
+
+function authHeader(): Record<string, string> {
+  return authToken ? { Authorization: `Bearer ${authToken}` } : {};
+}
+
+export async function apiGetAuth<T>(path: string): Promise<T> {
+  const res = await fetch(`${BASE_URL}${path}`, {
+    headers: { 'X-API-Key': DEV_API_KEY, ...authHeader() },
+  });
+  return handleResponse<T>(res);
+}
+
+export async function apiPostAuth<T>(path: string, body: unknown): Promise<T> {
+  const res = await fetch(`${BASE_URL}${path}`, {
+    method: 'POST',
+    headers: { 'X-API-Key': DEV_API_KEY, 'Content-Type': 'application/json', ...authHeader() },
+    body: JSON.stringify(body),
+  });
+  return handleResponse<T>(res);
+}
+
+export async function apiPatchAuth<T>(path: string, body: unknown): Promise<T> {
+  const res = await fetch(`${BASE_URL}${path}`, {
+    method: 'PATCH',
+    headers: { 'X-API-Key': DEV_API_KEY, 'Content-Type': 'application/json', ...authHeader() },
+    body: JSON.stringify(body),
+  });
+  return handleResponse<T>(res);
+}
+
+export async function apiDeleteAuth<T>(path: string): Promise<T> {
+  const res = await fetch(`${BASE_URL}${path}`, {
+    method: 'DELETE',
+    headers: { 'X-API-Key': DEV_API_KEY, ...authHeader() },
+  });
+  return handleResponse<T>(res);
+}
+
+// /auth/* lives at the API root, not under /api — login has no tenant
+// requirement (aib_v2 resolves the staff's home tenant from their account).
+export async function apiPostRoot<T>(path: string, body: unknown): Promise<T> {
+  const res = await fetch(`${BASE_URL}${path}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+  return handleResponse<T>(res);
+}
+
 // GET /api/menu returns image_url as a path relative to the API host, not
 // the Expo dev server — resolve it to an absolute URL before rendering.
 // Some tenants may already store a full CDN URL, so leave those untouched.

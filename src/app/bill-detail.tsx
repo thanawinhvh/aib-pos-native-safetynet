@@ -15,7 +15,16 @@ import {
 import { Path, Svg } from 'react-native-svg';
 
 import { apiGet, apiPatch, apiPost } from '@/api/client';
+import { FlameIcon } from '@/components/pos/icons';
 import { PosColors } from '@/constants/theme';
+import {
+  BuffetPackage,
+  BuffetSession,
+  getBuffetSessionByBill,
+  listBuffetPackages,
+  startBuffetSession,
+  submitBuffetRound,
+} from '@/data/buffet';
 import { OrderRow, voidOrder } from '@/data/order';
 import { useMoney } from '@/data/settings';
 
@@ -89,6 +98,12 @@ type Bill = {
   total: number;
   created_at: string;
 };
+
+function formatMmSs(totalSeconds: number): string {
+  const m = Math.floor(totalSeconds / 60);
+  const s = totalSeconds % 60;
+  return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+}
 
 function statusPillStyle(status: Bill['status']) {
   if (status === 'paid') return { backgroundColor: PosColors.chefPickBg, color: PosColors.green };
