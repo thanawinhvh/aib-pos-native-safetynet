@@ -3,20 +3,29 @@
   "configurations": [
     {
       "name": "expo-web",
-      "runtimeExecutable": "/Users/thanawin/.nvm/versions/node/v20.20.1/bin/node",
-      "runtimeArgs": ["node_modules/.bin/expo", "start", "--web", "--port", "8081"],
+      "runtimeExecutable": "/bin/bash",
+      "runtimeArgs": [
+        "-c",
+        "cd /Volumes/HARVEST_HUB_CORP/aib-pos-native && CI=1 EXPO_NO_TELEMETRY=1 exec /Users/thanawin/.nvm/versions/node/v20.20.1/bin/node node_modules/.bin/expo start --web --port 8081"
+      ],
       "port": 8081
     },
     {
       "name": "expo-web-verify",
-      "runtimeExecutable": "/Users/thanawin/.nvm/versions/node/v20.20.1/bin/node",
-      "runtimeArgs": ["node_modules/.bin/expo", "start", "--web", "--port", "8090"],
+      "runtimeExecutable": "/bin/bash",
+      "runtimeArgs": [
+        "-c",
+        "cd /Volumes/HARVEST_HUB_CORP/aib-pos-native && CI=1 EXPO_NO_TELEMETRY=1 exec /Users/thanawin/.nvm/versions/node/v20.20.1/bin/node node_modules/.bin/expo start --web --port 8090"
+      ],
       "port": 8090
     },
     {
       "name": "expo-lan",
-      "runtimeExecutable": "/Users/thanawin/.nvm/versions/node/v20.20.1/bin/node",
-      "runtimeArgs": ["node_modules/.bin/expo", "start", "--host", "lan", "--port", "8081"],
+      "runtimeExecutable": "/bin/bash",
+      "runtimeArgs": [
+        "-c",
+        "cd /Volumes/HARVEST_HUB_CORP/aib-pos-native && CI=1 EXPO_NO_TELEMETRY=1 exec /Users/thanawin/.nvm/versions/node/v20.20.1/bin/node node_modules/.bin/expo start --host lan --port 8081"
+      ],
       "port": 8081
     },
     {

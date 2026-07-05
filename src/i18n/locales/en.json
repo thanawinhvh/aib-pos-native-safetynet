@@ -298,6 +298,7 @@
     "title": "Bookings",
     "back": "Back",
     "subtitle": "{{count}} reservations",
+    "subtitle_one": "{{count}} reservation",
     "loading": "Loading bookings...",
     "empty": "No bookings yet.",
     "newBooking": "New booking",

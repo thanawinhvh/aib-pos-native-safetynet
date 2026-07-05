@@ -64,7 +64,7 @@ function Counter({
   label: string;
   value: number;
   min?: number;
-  onChange: (v: number) => void;
+  onChange: (updater: (v: number) => number) => void;
 }) {
   return (
     <View style={styles.counterRow}>
@@ -72,14 +72,14 @@ function Counter({
       <View style={styles.counterControls}>
         <Pressable
           accessibilityRole="button"
-          onPress={() => onChange(Math.max(min ?? 0, value - 1))}
+          onPress={() => onChange((v) => Math.max(min ?? 0, v - 1))}
           style={styles.counterBtn}>
           <Text style={styles.counterBtnText}>−</Text>
         </Pressable>
         <Text style={styles.counterValue}>{value}</Text>
         <Pressable
           accessibilityRole="button"
-          onPress={() => onChange(value + 1)}
+          onPress={() => onChange((v) => v + 1)}
           style={styles.counterBtn}>
           <Text style={styles.counterBtnText}>+</Text>
         </Pressable>
@@ -273,17 +273,17 @@ export default function BuffetManageScreen() {
             label={t('buffetManage.fieldAdults')}
             value={session.adults}
             min={1}
-            onChange={(v) => setSession((s) => ({ ...s, adults: v }))}
+            onChange={(updater) => setSession((s) => ({ ...s, adults: updater(s.adults) }))}
           />
           <Counter
             label={t('buffetManage.fieldChildren')}
             value={session.children}
-            onChange={(v) => setSession((s) => ({ ...s, children: v }))}
+            onChange={(updater) => setSession((s) => ({ ...s, children: updater(s.children) }))}
           />
           <Counter
             label={t('buffetManage.fieldSeniors')}
             value={session.seniors}
-            onChange={(v) => setSession((s) => ({ ...s, seniors: v }))}
+            onChange={(updater) => setSession((s) => ({ ...s, seniors: updater(s.seniors) }))}
           />
 
           <Pressable
