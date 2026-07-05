@@ -86,6 +86,7 @@ export default function ReportsScreen() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
   const [reloadToken, setReloadToken] = useState(0);
+  const [yesterdayTotal, setYesterdayTotal] = useState<number | null>(null);
   const [morningReport, setMorningReport] = useState<{
     loading: boolean;
     text: string | null;
@@ -111,6 +112,22 @@ export default function ReportsScreen() {
         if (!cancelled) setError(true);
       } finally {
         if (!cancelled) setLoading(false);
+      }
+
+      // "vs yesterday" is a nice-to-have comparison, not core data — fetch
+      // it separately so a failure here never blocks the main report.
+      try {
+        const yesterday = new Date();
+        yesterday.setDate(yesterday.getDate() - 1);
+        const yesterdayStr = yesterday.toISOString().slice(0, 10);
+        const yesterdayCharts = await apiGet<ReportCharts>(
+          `/api/reports/charts?date=${yesterdayStr}`
+        );
+        if (!cancelled) {
+          setYesterdayTotal(yesterdayCharts.hourly.reduce((sum, h) => sum + h.baht, 0));
+        }
+      } catch {
+        if (!cancelled) setYesterdayTotal(null);
       }
     }
     load();
@@ -147,6 +164,12 @@ export default function ReportsScreen() {
   };
 
   const maxHourlyBaht = Math.max(1, ...(charts?.hourly.map((h) => h.baht) ?? [0]));
+  const avgBillValue =
+    summary && summary.bill_count > 0 ? summary.total_paid / summary.bill_count : 0;
+  const vsYesterdayPercent =
+    yesterdayTotal != null && yesterdayTotal > 0 && summary
+      ? Math.round(((summary.total_paid - yesterdayTotal) / yesterdayTotal) * 100)
+      : null;
 
   return (
     <View style={styles.screen}>
@@ -195,10 +218,25 @@ export default function ReportsScreen() {
             <View style={styles.summaryCard}>
               <Text style={styles.summaryLabel}>{t('reports.totalPaidToday')}</Text>
               <Text style={styles.summaryValue}>{money(summary?.total_paid ?? 0)}</Text>
+              {vsYesterdayPercent != null && (
+                <Text
+                  style={[
+                    styles.summaryDelta,
+                    vsYesterdayPercent >= 0 ? styles.summaryDeltaUp : styles.summaryDeltaDown,
+                  ]}>
+                  {t('reports.vsYesterday', {
+                    percent: vsYesterdayPercent > 0 ? `+${vsYesterdayPercent}` : vsYesterdayPercent,
+                  })}
+                </Text>
+              )}
             </View>
             <View style={styles.summaryCard}>
               <Text style={styles.summaryLabel}>{t('reports.billCount')}</Text>
               <Text style={styles.summaryValue}>{summary?.bill_count ?? 0}</Text>
+            </View>
+            <View style={styles.summaryCard}>
+              <Text style={styles.summaryLabel}>{t('reports.avgBill')}</Text>
+              <Text style={styles.summaryValue}>{money(avgBillValue)}</Text>
             </View>
             <View style={styles.summaryCard}>
               <Text style={styles.summaryLabel}>{t('reports.openBills')}</Text>
@@ -413,6 +451,16 @@ const styles = StyleSheet.create({
     color: PosColors.text,
     fontSize: 30,
     fontWeight: '800',
+  },
+  summaryDelta: {
+    fontSize: 13,
+    fontWeight: '700',
+  },
+  summaryDeltaUp: {
+    color: PosColors.green,
+  },
+  summaryDeltaDown: {
+    color: '#F87171',
   },
   section: {
     backgroundColor: PosColors.surface,
