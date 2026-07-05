@@ -97,7 +97,8 @@
       "stock": "Stock",
       "staffManage": "Staff",
       "buffetManage": "Buffet",
-      "delivery": "Delivery"
+      "delivery": "Delivery",
+      "music": "AI Music"
     },
     "done": "DONE"
   },
@@ -465,5 +466,63 @@
     "ridersEmpty": "No riders yet — add them from Staff.",
     "online": "Online",
     "offline": "Offline"
+  },
+  "musicLogin": {
+    "title": "AI Music Login",
+    "subtitle": "Log in with your MuseGen account to generate music.",
+    "username": "Username",
+    "usernamePlaceholder": "Enter your MuseGen username",
+    "password": "Password",
+    "login": "LOG IN",
+    "loggingIn": "Logging in...",
+    "errorTitle": "Login failed",
+    "errorMessage": "Invalid MuseGen username or password."
+  },
+  "music": {
+    "title": "AI Music",
+    "loginPrompt": "Log in with your MuseGen account to generate copyright-free music for your shop.",
+    "loginCta": "Log in",
+    "logout": "Log out",
+    "unlimitedCredits": "Unlimited",
+    "creditsCount": "{{count}} credits",
+    "creditsExhausted": "Credits exhausted — wait for next month's reset or top up.",
+    "mode": {
+      "song": "Song",
+      "jingle": "Jingle",
+      "ad": "Ad"
+    },
+    "fieldIdea": "Song idea",
+    "ideaPlaceholder": "Describe the song you want...",
+    "fieldTitle": "Song title",
+    "fieldInstrumental": "Instrumental (no lyrics)",
+    "fieldLyrics": "Lyrics",
+    "fieldShopName": "Shop name",
+    "fieldShopSells": "What the shop sells",
+    "fieldSlogan": "Slogan / words to sing",
+    "fieldPromo": "Promotion / offer",
+    "fieldPromoPeriod": "Promo period",
+    "fieldCta": "Desired customer action",
+    "fieldStyle": "Style",
+    "fieldMood": "Mood",
+    "generateButton": {
+      "song": "Generate Song",
+      "jingle": "Generate Jingle",
+      "ad": "Generate Ad"
+    },
+    "generating": "Generating...",
+    "generationTimeout": "This is taking longer than usual — check History below and refresh.",
+    "generationFailed": "Couldn't generate music.",
+    "ideaRequired": "Please enter a song idea first.",
+    "shopNameRequired": "Please enter the shop name first.",
+    "history": "History",
+    "refresh": "Refresh",
+    "loading": "Loading...",
+    "historyEmpty": "No songs generated yet.",
+    "status": {
+      "queued": "Queued",
+      "generating": "Generating",
+      "completed": "Done",
+      "failed": "Failed"
+    }
   }
 }

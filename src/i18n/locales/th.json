@@ -97,7 +97,8 @@
       "stock": "สต็อก",
       "staffManage": "พนักงาน",
       "buffetManage": "บุฟเฟต์",
-      "delivery": "เดลิเวอรี"
+      "delivery": "เดลิเวอรี",
+      "music": "AI Music"
     },
     "done": "เสร็จสิ้น"
   },
@@ -462,5 +463,63 @@
     "ridersEmpty": "ยังไม่มีไรเดอร์ เพิ่มได้ที่หน้าพนักงาน",
     "online": "ออนไลน์",
     "offline": "ออฟไลน์"
+  },
+  "musicLogin": {
+    "title": "เข้าสู่ระบบ AI Music",
+    "subtitle": "เข้าสู่ระบบด้วยบัญชี MuseGen เพื่อสร้างเพลง",
+    "username": "ชื่อผู้ใช้",
+    "usernamePlaceholder": "กรอกชื่อผู้ใช้ MuseGen",
+    "password": "รหัสผ่าน",
+    "login": "เข้าสู่ระบบ",
+    "loggingIn": "กำลังเข้าสู่ระบบ...",
+    "errorTitle": "เข้าสู่ระบบไม่สำเร็จ",
+    "errorMessage": "ชื่อผู้ใช้หรือรหัสผ่าน MuseGen ไม่ถูกต้อง"
+  },
+  "music": {
+    "title": "AI Music",
+    "loginPrompt": "เข้าสู่ระบบด้วยบัญชี MuseGen เพื่อสร้างเพลงปลอดลิขสิทธิ์สำหรับร้านของคุณ",
+    "loginCta": "เข้าสู่ระบบ",
+    "logout": "ออกจากระบบ",
+    "unlimitedCredits": "ไม่จำกัด",
+    "creditsCount": "{{count}} เครดิต",
+    "creditsExhausted": "เครดิตหมดแล้ว รอรีเซ็ตเดือนหน้าหรือเติมเครดิตเพิ่ม",
+    "mode": {
+      "song": "เพลง",
+      "jingle": "Jingle",
+      "ad": "โฆษณา"
+    },
+    "fieldIdea": "ไอเดียเพลง",
+    "ideaPlaceholder": "อธิบายเพลงที่อยากได้...",
+    "fieldTitle": "ชื่อเพลง",
+    "fieldInstrumental": "ไม่มีเนื้อเพลง (บรรเลง)",
+    "fieldLyrics": "เนื้อเพลง",
+    "fieldShopName": "ชื่อร้าน",
+    "fieldShopSells": "ร้านขายอะไร",
+    "fieldSlogan": "สโลแกน / คำที่ต้องร้อง",
+    "fieldPromo": "โปรโมชั่น / ข้อเสนอ",
+    "fieldPromoPeriod": "ช่วงเวลาโปร",
+    "fieldCta": "อยากให้ลูกค้าทำอะไร",
+    "fieldStyle": "สไตล์",
+    "fieldMood": "อารมณ์",
+    "generateButton": {
+      "song": "สร้างเพลง",
+      "jingle": "สร้าง Jingle",
+      "ad": "สร้างโฆษณา"
+    },
+    "generating": "กำลังสร้าง...",
+    "generationTimeout": "ใช้เวลานานกว่าปกติ — ดูใน History ด้านล่างแล้วรีเฟรชอีกครั้ง",
+    "generationFailed": "สร้างเพลงไม่สำเร็จ",
+    "ideaRequired": "กรุณาใส่ไอเดียเพลงก่อน",
+    "shopNameRequired": "กรุณาใส่ชื่อร้านก่อน",
+    "history": "ประวัติ",
+    "refresh": "รีเฟรช",
+    "loading": "กำลังโหลด...",
+    "historyEmpty": "ยังไม่มีเพลงที่สร้างไว้",
+    "status": {
+      "queued": "เข้าคิว",
+      "generating": "กำลังสร้าง",
+      "completed": "เสร็จแล้ว",
+      "failed": "ล้มเหลว"
+    }
   }
 }

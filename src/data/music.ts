@@ -1,0 +1,261 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import Constants from 'expo-constants';
+import { useSyncExternalStore } from 'react';
+import { Platform } from 'react-native';
+
+// MuseGen (backed by Suno) is a THIRD auth mechanism, separate from the
+// tenant X-API-Key and the staff JWT (data/auth.ts) — kept in its own
+// token slot rather than reusing setAuthToken/getAuthToken, since it's
+// unverified whether the two are meant to share a token and reusing the
+// wrong slot risks staff auth and MuseGen auth silently clobbering each
+// other for a user logged into both at once.
+const MUSEGEN_TOKEN_KEY = 'pos-musegen-token';
+const MUSEGEN_USER_KEY = 'pos-musegen-user';
+
+export type MuseGenUser = {
+  id: string;
+  username: string;
+  display_name: string;
+  email: string;
+  level: string;
+  gg_balance: number;
+};
+
+let museGenToken: string | null = null;
+let museGenUser: MuseGenUser | null = null;
+const listeners = new Set<() => void>();
+
+function notify() {
+  listeners.forEach((l) => l());
+}
+
+/** Reactive MuseGen session — components using this re-render on login/logout. */
+export function useMuseGenSession(): MuseGenUser | null {
+  return useSyncExternalStore(
+    (listener) => {
+      listeners.add(listener);
+      return () => listeners.delete(listener);
+    },
+    () => museGenUser
+  );
+}
+
+export async function loadStoredMuseGenSession(): Promise<void> {
+  const [token, userJson] = await Promise.all([
+    AsyncStorage.getItem(MUSEGEN_TOKEN_KEY),
+    AsyncStorage.getItem(MUSEGEN_USER_KEY),
+  ]);
+  if (token && userJson) {
+    museGenToken = token;
+    museGenUser = JSON.parse(userJson) as MuseGenUser;
+    notify();
+  }
+}
+
+async function handleMusicResponse<T>(res: Response): Promise<T> {
+  if (!res.ok) {
+    const body = await res.json().catch(() => null);
+    const detail = typeof body?.detail === 'string' ? body.detail : `HTTP ${res.status}`;
+    throw new Error(detail);
+  }
+  return res.json() as Promise<T>;
+}
+
+// Mirrors client.ts's host resolution (same backend, same dev-vs-device
+// rules) since BASE_URL there isn't exported and this module needs its
+// own request plumbing to keep the MuseGen token fully separate from
+// client.ts's staff-auth token.
+const metroHost = Constants.expoConfig?.hostUri?.split(':')[0];
+const BASE_URL = Platform.select({
+  web: 'http://localhost:8765',
+  default: metroHost ? `http://${metroHost}:8765` : 'http://10.0.2.2:8765',
+});
+
+const DEV_API_KEY = 'aib_dev_aroix1000_replace_me';
+
+function museGenAuthHeaders(): Record<string, string> {
+  return {
+    'X-API-Key': DEV_API_KEY,
+    ...(museGenToken ? { Authorization: `Bearer ${museGenToken}` } : {}),
+  };
+}
+
+export async function museGenLogin(username: string, password: string): Promise<MuseGenUser> {
+  const res = await fetch(`${BASE_URL}/auth/musegen/login`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ username, password }),
+  });
+  const data = await handleMusicResponse<
+    MuseGenUser & { access_token: string; expires_in: number }
+  >(res);
+  museGenToken = data.access_token;
+  museGenUser = {
+    id: data.id,
+    username: data.username,
+    display_name: data.display_name,
+    email: data.email,
+    level: data.level,
+    gg_balance: data.gg_balance,
+  };
+  await Promise.all([
+    AsyncStorage.setItem(MUSEGEN_TOKEN_KEY, museGenToken),
+    AsyncStorage.setItem(MUSEGEN_USER_KEY, JSON.stringify(museGenUser)),
+  ]);
+  notify();
+  return museGenUser;
+}
+
+export async function museGenLogout(): Promise<void> {
+  museGenToken = null;
+  museGenUser = null;
+  notify();
+  await Promise.all([
+    AsyncStorage.removeItem(MUSEGEN_TOKEN_KEY),
+    AsyncStorage.removeItem(MUSEGEN_USER_KEY),
+  ]);
+}
+
+export type MusicCredits = {
+  monthly: number;
+  bonus: number;
+  total: number;
+  unlimited: boolean;
+  alloc: number;
+};
+
+export function getMusicCredits(): Promise<MusicCredits> {
+  return fetch(`${BASE_URL}/auth/music/credits`, { headers: museGenAuthHeaders() }).then(
+    handleMusicResponse<MusicCredits>
+  );
+}
+
+export type MusicHistoryItem = {
+  job_id: string | null;
+  title: string;
+  style: string;
+  audio_url: string;
+  image_url: string | null;
+  v2_audio_url: string | null;
+  status: string;
+  created_at: string;
+};
+
+export function getMusicHistory(params?: {
+  limit?: number;
+  offset?: number;
+  style?: string;
+  days?: number;
+  q?: string;
+}): Promise<MusicHistoryItem[]> {
+  const query = new URLSearchParams();
+  if (params?.limit != null) query.set('limit', String(params.limit));
+  if (params?.offset != null) query.set('offset', String(params.offset));
+  if (params?.style) query.set('style', params.style);
+  if (params?.days != null) query.set('days', String(params.days));
+  if (params?.q) query.set('q', params.q);
+  const qs = query.toString();
+  return fetch(`${BASE_URL}/auth/music/history${qs ? `?${qs}` : ''}`, {
+    headers: museGenAuthHeaders(),
+  }).then(handleMusicResponse<MusicHistoryItem[]>);
+}
+
+export type MusicCreateInput = {
+  idea: string;
+  title?: string;
+  style: string;
+  mood: string;
+  lyrics: string;
+  instrumental: boolean;
+};
+
+export type MusicCreateResult = {
+  ok: boolean;
+  job_id: string | null;
+  title: string;
+  audio_url: string;
+  image_url: string | null;
+  status: string;
+  v2_audio_url: string | null;
+  v2_status: string | null;
+  detail?: string;
+};
+
+export function createMusicSong(input: MusicCreateInput): Promise<MusicCreateResult> {
+  return fetch(`${BASE_URL}/auth/music/create`, {
+    method: 'POST',
+    headers: { ...museGenAuthHeaders(), 'Content-Type': 'application/json' },
+    body: JSON.stringify(input),
+  }).then(handleMusicResponse<MusicCreateResult>);
+}
+
+export type MusicCutInput = {
+  audio_url: string;
+  seconds?: number;
+  fade_out?: number;
+  mode: 'jingle' | 'ad';
+};
+
+export type MusicCutResult = {
+  ok: boolean;
+  url: string;
+  start: number;
+  length: number;
+  source_duration: number;
+  message?: string;
+};
+
+export function cutMusicClip(input: MusicCutInput): Promise<MusicCutResult> {
+  return fetch(`${BASE_URL}/auth/music/cut`, {
+    method: 'POST',
+    headers: { ...museGenAuthHeaders(), 'Content-Type': 'application/json' },
+    body: JSON.stringify(input),
+  }).then(handleMusicResponse<MusicCutResult>);
+}
+
+export function topUpMusicCredits(
+  credits: number
+): Promise<{ ok: boolean; bonus_after: number; added: number }> {
+  return fetch(`${BASE_URL}/auth/music/topup`, {
+    method: 'POST',
+    headers: { ...museGenAuthHeaders(), 'Content-Type': 'application/json' },
+    body: JSON.stringify({ credits }),
+  }).then(handleMusicResponse<{ ok: boolean; bonus_after: number; added: number }>);
+}
+
+const MUSEGEN_HOST = 'https://app.musegenx1000.com';
+
+// Two distinct URL namespaces that must never be cross-resolved: MuseGen
+// hosts full generated songs, the AIB backend hosts short "cut" clips
+// (jingles/ads) under its own /media path. Mixing the two prefixes 404s.
+export function resolveMusicUrl(url: string): string {
+  if (/^https?:\/\//.test(url)) return url;
+  if (url.startsWith('/media/')) return `${BASE_URL}${url}`;
+  return `${MUSEGEN_HOST}${url}`;
+}
+
+// Suno's raw style string is polluted with song-structure markers
+// (Intro/Verse/Chorus/etc) that aib_v2's own frontend strips before
+// display — same cleanup, ported as-is.
+const STYLE_NOISE = /\b(Intro|Verse|Chorus|Bridge|Breakdown|Pre-\w*|Outro|Fin)\b/gi;
+export function cleanStyle(style: string): string {
+  return style.replace(STYLE_NOISE, '').replace(/[,;]{2,}/g, ',').replace(/^[,;\s]+|[,;\s]+$/g, '').trim();
+}
+
+export const MUSIC_STYLES = [
+  'ลูกทุ่ง', 'ลูกกรุง', 'สตริง', 'Thai Pop', 'Thai Hip Hop',
+  'Bossa Nova', 'Jazz', 'Lo-fi', 'EDM', 'Rock', 'R&B', 'Classical',
+] as const;
+
+export const MUSIC_MOODS = [
+  'สนุกสนาน', 'โรแมนติก', 'ผ่อนคลาย', 'เศร้า', 'มีพลัง', 'ลึกซึ้ง', 'สดใส', 'ชิลล์', 'นุ่มนวล',
+] as const;
+
+// Hard-won timing constants from aib_v2's own frontend — the create call
+// itself times out server-side at 25s, well short of Suno's actual 2-5
+// minute generation time, so polling for the real result is the COMMON
+// path, not a fallback. A prior 60s poll timeout was too short and songs
+// frequently never appeared — 6 minutes is the empirically tuned value.
+export const GENERATION_PROGRESS_MS = 50_000;
+export const GENERATION_POLL_INTERVAL_MS = 5_000;
+export const GENERATION_POLL_TIMEOUT_MS = 6 * 60_000;
