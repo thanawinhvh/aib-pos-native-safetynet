@@ -90,18 +90,22 @@ export default function PosScreen() {
   const [optionsItem, setOptionsItem] = useState<MenuItem | null>(null);
 
   // Bookings screen passes presetTable when the user taps "Open table".
-  // We use a ref to consume it exactly once per navigation, since
-  // useLocalSearchParams stays live while the screen is mounted.
-  const { presetTable } = useLocalSearchParams<{ presetTable?: string }>();
-  const appliedPresetRef = useRef<string | null>(null);
+  // We dedupe on presetTick (unique per press), not presetTable's value —
+  // re-opening the SAME table twice would otherwise never re-trigger this
+  // effect, since identical params don't change the useEffect dependency.
+  const { presetTable, presetTick } = useLocalSearchParams<{
+    presetTable?: string;
+    presetTick?: string;
+  }>();
+  const appliedPresetTickRef = useRef<string | null>(null);
   useEffect(() => {
-    if (!presetTable || presetTable === appliedPresetRef.current) return;
-    appliedPresetRef.current = presetTable;
+    if (!presetTable || !presetTick || presetTick === appliedPresetTickRef.current) return;
+    appliedPresetTickRef.current = presetTick;
     setTableNo(presetTable);
     setOrderLines([]);
     setBillId(null);
     setSentLines({});
-  }, [presetTable]);
+  }, [presetTable, presetTick]);
 
   useEffect(() => {
     let cancelled = false;

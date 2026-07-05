@@ -295,7 +295,13 @@ export default function BookingsScreen() {
   };
 
   const openTable = (booking: Booking) => {
-    router.push({ pathname: '/', params: { presetTable: booking.table } });
+    // presetTick makes each press distinct even for the same table, so
+    // index.tsx's effect re-fires on repeat presses (identical params
+    // wouldn't otherwise change the useEffect dependency).
+    router.push({
+      pathname: '/',
+      params: { presetTable: booking.table, presetTick: String(Date.now()) },
+    });
   };
 
   return (

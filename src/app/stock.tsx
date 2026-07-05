@@ -101,9 +101,9 @@ export default function StockScreen() {
     if (!row || row.pendingStock === row.stock) return;
     setItems((prev) => prev.map((i) => (i.id === id ? { ...i, saving: true } : i)));
     try {
-      await patchMenuItem(id, { stock: row.pendingStock });
+      const updated = await patchMenuItem(id, { stock: row.pendingStock });
       setItems((prev) =>
-        prev.map((i) => (i.id === id ? { ...i, stock: i.pendingStock, saving: false } : i))
+        prev.map((i) => (i.id === id ? { ...i, stock: updated.stock, saving: false } : i))
       );
     } catch {
       Alert.alert(t('alerts.errorTitle'), t('stock.saveFailed'));
