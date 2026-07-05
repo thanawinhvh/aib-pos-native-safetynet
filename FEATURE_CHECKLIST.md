@@ -1,0 +1,51 @@
+# Feature Checklist — aib-pos-native ↔ aib_v2 parity
+
+Given by the user 2026-07-06. Tracked here so status survives across sessions and both Claude Code and VS Code can see/update it. Legend: `[x]` done · `[~]` partial/gap noted · `[ ]` not started.
+
+## 1. POS หลัก — ระบบหน้าร้าน
+- [x] รับออเดอร์ / จัดการบิล — `index.tsx`, `bills.tsx`, `bill-detail.tsx`
+- [x] จัดการเมนู / ราคา / รูป — `menu-manage.tsx`
+- [~] จัดการโต๊ะ / โซน — table switching + open-tables list exists; no "zone" grouping concept exists in aib_v2 either (checked backend routes, nothing zone-related found)
+- [x] เปิด-ปิดกะ — shift gate + close-shift modal in `index.tsx`
+- [x] ชำระเงินสด / PromptPay QR — `payment-modal.tsx`
+- [~] บัตรเครดิต / ตรวจสลิปอัตโนมัติ — `credit_card` is already a payment method option; automatic slip verification is NOT wired in. aib_v2 has a real `core/aib_core/payments/slip_verify.py` module that aib-pos-native doesn't call yet.
+- [x] Buffet Mode — `buffet-manage.tsx`
+- [x] การจอง (Bookings) — `bookings.tsx` (AsyncStorage-only; no backend endpoint exists for this in aib_v2 either)
+
+## 2. จอแสดงผล — Display Screens
+- [x] Kitchen Display (KDS) — `kitchen.tsx`
+- [x] Bar Monitor — `bar-monitor.tsx`
+- [ ] QR Menu สำหรับลูกค้า — not built. aib_v2 has `PublicMenu.tsx` / `pub_menu.py` as a separate customer-phone web surface, not a tablet screen. **Needs scope clarification**: does the tablet need to *display/print* a QR linking there, or is this asking about the public menu page itself (which already exists in aib_v2)?
+- [x] Customer Display (จอโต๊ะ) — `customer-display.tsx`
+
+## 3. INVENTORY & รายงาน
+- [~] Dashboard & KPI — aib_v2's `Dashboard.tsx` is 1117 lines, far more elaborate than the summary cards in `reports.tsx`. Not at parity.
+- [x] รายงานยอดขาย — `reports.tsx`
+- [x] Morning Report — `reports.tsx` (`POST /api/reports/daily_close`)
+- [~] Export PDF / CSV — CSV done (`reports.tsx`, via `Share.share()`); PDF export not found anywhere, including in aib_v2 itself
+- [x] ดูสต็อก (Stock) — `stock.tsx`
+- [x] Stock Count (นับสต็อก) — `stock.tsx` count mode
+
+## 4. ทีมงาน — Team Management
+- [x] จัดการพนักงาน / บทบาท — `staff-login.tsx` + `staff-manage.tsx`
+
+## 5. AI & MUSIC — not started, different surface entirely
+All of these are aib_v2 SaaS/billing/AI-avatar features (`MusicCreate.tsx`, `HeyGenWaitress.tsx`, `SimliWaitress.tsx`, `ai.py`, `ai_stt.py`, `ai_tts.py`, `musegen_client.py`, `livekit_token.py`) — third-party API integrations (HeyGen / Simli / LiveKit / TTS-STT), not tablet POS screens. **Scope needs clarification before starting any of these.**
+- [ ] MuseGen เครดิต/เดือน (reset)
+- [ ] MuseGen Bonus ตอนสมัคร (ไม่หมดอายุ)
+- [ ] เติมเครดิตเพิ่มเอง (Top-up)
+- [ ] Exclusive Song (เพลงประจำร้าน)
+- [ ] AI Waitress น้องไอบี้
+- [ ] AI Voice (นาที/เดือน)
+- [ ] Teach AI (สอน AI รู้จักร้าน)
+
+## 6. ONLINE & DELIVERY — mostly a different surface
+- [ ] Exclusive Website (หน้าร้าน) — aib_v2's own public site, not a tablet screen
+- [ ] สั่งออนไลน์ — customer self-order web flow (`pub_order.py`, `pub_checkout.py`), not a tablet screen
+- [ ] LINE Bot — backend webhook integration (`line_bot.py`, `line_menu.py`), not a tablet screen
+- [ ] LINE Delivery — `line_order.py` / `line_payment.py` / `line_session.py`, not a tablet screen
+- [~] Rider App + GPS Tracking — built the STAFF-facing delivery *monitor* (`delivery.tsx`: order board + rider online status) 2026-07-06. Did NOT build the rider's own app (aib_v2 has `RiderPage.tsx` / `RiderLoginPage.tsx` / `rider.py` — a separate persona's app), and deliberately skipped the live GPS map (would need `react-native-maps`, a new native dependency nothing else in this project uses)
+- [ ] Customer Live Tracking — customer-facing package tracking (`TrackingPage.tsx`), not a tablet screen
+
+## Open scope question (asked 2026-07-06, unresolved)
+Categories 5 and 6 are largely **not** tablet-POS screens — they're a public website, a LINE OA bot backend, a separate rider mobile app, and third-party AI service integrations. Need a decision: should these be tracked here as "aib_v2 has it / doesn't" status only, or does the user want actual new builds — and if so, in what repo (not `aib_v2`, which is read-only reference only per standing rule)?
