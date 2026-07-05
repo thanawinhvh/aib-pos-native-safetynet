@@ -74,6 +74,13 @@
       "thb": "บาท",
       "usd": "ดอลลาร์"
     },
+    "pagesLabel": "จัดการ",
+    "pages": {
+      "bills": "บิล",
+      "kitchen": "ครัว",
+      "menuManage": "เมนู",
+      "reports": "รายงาน"
+    },
     "done": "เสร็จสิ้น"
   },
   "alerts": {
@@ -83,5 +90,84 @@
     "paymentCompleteMessage": "พิมพ์ใบเสร็จและดำเนินการชำระเงินเรียบร้อยแล้ว",
     "errorTitle": "เกิดข้อผิดพลาด",
     "voidFailed": "ยกเลิกรายการในครัวไม่สำเร็จ — ตรวจสอบบิลครัวอีกครั้ง"
+  },
+  "bills": {
+    "title": "ประวัติบิล",
+    "loadedPaidTotal": "ยอดจ่ายแล้ว (จากรายการที่โหลด): {{amount}}",
+    "refresh": "รีเฟรช",
+    "filter": {
+      "all": "ทั้งหมด",
+      "open": "เปิดอยู่",
+      "paid": "จ่ายแล้ว",
+      "cancelled": "ยกเลิก"
+    },
+    "searchPlaceholder": "ค้นหาโต๊ะหรือชื่อลูกค้า",
+    "loading": "กำลังโหลดบิล...",
+    "loadError": "โหลดบิลไม่สำเร็จ",
+    "retry": "ลองอีกครั้ง",
+    "empty": "ไม่มีบิลตรงกับตัวกรองนี้",
+    "pay": "ชำระเงิน",
+    "cancel": "ยกเลิก",
+    "cancelConfirmTitle": "ยกเลิกบิลนี้หรือไม่",
+    "cancelConfirmMessage": "การดำเนินการนี้จะยกเลิกบิลของโต๊ะ {{table}} และไม่สามารถย้อนกลับได้",
+    "cancelConfirmButton": "ยกเลิกบิล"
+  },
+  "kitchen": {
+    "title": "จอครัว",
+    "back": "กลับ",
+    "loading": "กำลังโหลดออเดอร์...",
+    "loadError": "โหลดออเดอร์ไม่สำเร็จ",
+    "retry": "ลองอีกครั้ง",
+    "empty": "ไม่มีออเดอร์ที่ต้องทำ",
+    "table": "โต๊ะ {{n}}",
+    "showServed": "แสดงที่เสิร์ฟแล้ว",
+    "toggleShowServed": "สลับการแสดงบิลที่เสิร์ฟแล้ว",
+    "advanceStatus": "เปลี่ยนสถานะของ {{name}}",
+    "serveAll": "เสิร์ฟทั้งหมด",
+    "serveAllFailed": "ไม่สามารถทำเครื่องหมายว่าเสิร์ฟแล้วได้",
+    "statusUpdateFailed": "ไม่สามารถอัปเดตสถานะรายการได้",
+    "status": {
+      "pending": "รอทำ",
+      "cooking": "กำลังทำ",
+      "ready": "พร้อมเสิร์ฟ",
+      "served": "เสิร์ฟแล้ว"
+    }
+  },
+  "menuManage": {
+    "title": "จัดการเมนู",
+    "back": "ย้อนกลับ",
+    "allCategories": "ทั้งหมด",
+    "loading": "กำลังโหลดเมนู...",
+    "loadError": "โหลดเมนูไม่สำเร็จ",
+    "retry": "ลองอีกครั้ง",
+    "editTitle": "แก้ไขรายการ",
+    "fieldName": "ชื่อ (อังกฤษ)",
+    "fieldNameTh": "ชื่อ (ไทย)",
+    "fieldPrice": "ราคา (บาท)",
+    "cancel": "ยกเลิก",
+    "save": "บันทึก",
+    "saving": "กำลังบันทึก..."
+  },
+  "reports": {
+    "title": "รายงาน",
+    "back": "ย้อนกลับ",
+    "refresh": "รีเฟรช",
+    "loading": "กำลังโหลดรายงาน...",
+    "loadError": "โหลดรายงานไม่สำเร็จ",
+    "retry": "ลองอีกครั้ง",
+    "totalPaidToday": "ยอดชำระวันนี้",
+    "billCount": "บิลวันนี้",
+    "openBills": "บิลที่เปิดอยู่",
+    "hourlySales": "ยอดขายรายชั่วโมง",
+    "topItems": "เมนูขายดี",
+    "noData": "ยังไม่มีข้อมูล",
+    "qty": "ขายแล้ว {{count}} รายการ",
+    "shiftHistory": "ประวัติกะ",
+    "stillOpen": "ยังเปิดอยู่",
+    "openPill": "เปิดอยู่",
+    "totalSales": "ยอดขายรวม",
+    "expectedCash": "เงินสดที่คาดไว้",
+    "countedCash": "เงินสดที่นับได้",
+    "variance": "ส่วนต่าง"
   }
 }

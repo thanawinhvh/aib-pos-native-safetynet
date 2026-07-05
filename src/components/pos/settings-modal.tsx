@@ -1,6 +1,8 @@
+import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { ChartIcon, ForkKnifeIcon, GridIcon, ReceiptIcon } from '@/components/pos/icons';
 import { PosColors } from '@/constants/theme';
 import { CurrencySymbol, setCurrency, useCurrency } from '@/data/settings';
 
@@ -12,9 +14,21 @@ type SettingsModalProps = {
 
 const CURRENCIES: CurrencySymbol[] = ['฿', '$'];
 
+const PAGES = [
+  { href: '/bills', labelKey: 'settings.pages.bills', Icon: ReceiptIcon },
+  { href: '/kitchen', labelKey: 'settings.pages.kitchen', Icon: ForkKnifeIcon },
+  { href: '/menu-manage', labelKey: 'settings.pages.menuManage', Icon: GridIcon },
+  { href: '/reports', labelKey: 'settings.pages.reports', Icon: ChartIcon },
+] as const;
+
 export function SettingsModal({ visible, onClose, onCloseShift }: SettingsModalProps) {
   const { t } = useTranslation();
   const currency = useCurrency();
+
+  const goTo = (href: (typeof PAGES)[number]['href']) => {
+    onClose();
+    router.push(href);
+  };
 
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
@@ -41,6 +55,20 @@ export function SettingsModal({ visible, onClose, onCloseShift }: SettingsModalP
                 </Pressable>
               );
             })}
+          </View>
+
+          <Text style={styles.sectionLabel}>{t('settings.pagesLabel')}</Text>
+          <View style={styles.pagesGrid}>
+            {PAGES.map(({ href, labelKey, Icon }) => (
+              <Pressable
+                key={href}
+                accessibilityRole="button"
+                onPress={() => goTo(href)}
+                style={styles.pageButton}>
+                <Icon size={20} color={PosColors.textSecondary} />
+                <Text style={styles.pageButtonText}>{t(labelKey)}</Text>
+              </Pressable>
+            ))}
           </View>
 
           <Pressable
@@ -118,6 +146,28 @@ const styles = StyleSheet.create({
   },
   currencyNameActive: {
     color: PosColors.text,
+  },
+  pagesGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 10,
+  },
+  pageButton: {
+    flexBasis: '47%',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    height: 52,
+    paddingHorizontal: 14,
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: PosColors.border,
+    backgroundColor: PosColors.surfaceElevated,
+  },
+  pageButtonText: {
+    color: PosColors.text,
+    fontSize: 14,
+    fontWeight: '700',
   },
   closeShiftButton: {
     height: 52,

@@ -199,6 +199,17 @@ export function SlidersIcon({ size = DEFAULT_SIZE, color = DEFAULT_COLOR }: Icon
   );
 }
 
+export function ChartIcon({ size = DEFAULT_SIZE, color = DEFAULT_COLOR }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Path d="M5.5 19V11" stroke={color} strokeWidth={1.8} strokeLinecap="round" />
+      <Path d="M12 19V5" stroke={color} strokeWidth={1.8} strokeLinecap="round" />
+      <Path d="M18.5 19V14" stroke={color} strokeWidth={1.8} strokeLinecap="round" />
+      <Path d="M3.5 21.5H20.5" stroke={color} strokeWidth={1.8} strokeLinecap="round" />
+    </Svg>
+  );
+}
+
 // ─── Food-category icons (rail) ─────────────────────────────────────────────
 
 export function ForkKnifeIcon({ size = DEFAULT_SIZE, color = DEFAULT_COLOR }: IconProps) {

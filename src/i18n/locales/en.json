@@ -74,6 +74,13 @@
       "thb": "Baht",
       "usd": "Dollar"
     },
+    "pagesLabel": "Manage",
+    "pages": {
+      "bills": "Bills",
+      "kitchen": "Kitchen",
+      "menuManage": "Menu",
+      "reports": "Reports"
+    },
     "done": "DONE"
   },
   "alerts": {
@@ -83,5 +90,84 @@
     "paymentCompleteMessage": "Receipt printed and payment processed.",
     "errorTitle": "Something went wrong",
     "voidFailed": "Couldn't cancel the item in the kitchen — check the kitchen ticket."
+  },
+  "bills": {
+    "title": "Bills",
+    "loadedPaidTotal": "Paid today (loaded list): {{amount}}",
+    "refresh": "Refresh",
+    "filter": {
+      "all": "All",
+      "open": "Open",
+      "paid": "Paid",
+      "cancelled": "Cancelled"
+    },
+    "searchPlaceholder": "Search table or customer",
+    "loading": "Loading bills...",
+    "loadError": "Couldn't load bills.",
+    "retry": "Retry",
+    "empty": "No bills match this filter.",
+    "pay": "Pay",
+    "cancel": "Cancel",
+    "cancelConfirmTitle": "Cancel bill?",
+    "cancelConfirmMessage": "This will cancel the bill for Table {{table}}. This cannot be undone.",
+    "cancelConfirmButton": "Cancel bill"
+  },
+  "kitchen": {
+    "title": "Kitchen Display",
+    "back": "Back",
+    "loading": "Loading orders...",
+    "loadError": "Couldn't load orders.",
+    "retry": "Retry",
+    "empty": "No active tickets.",
+    "table": "Table {{n}}",
+    "showServed": "Show served",
+    "toggleShowServed": "Toggle showing served tickets",
+    "advanceStatus": "Advance status for {{name}}",
+    "serveAll": "Serve all",
+    "serveAllFailed": "Couldn't mark the ticket as served.",
+    "statusUpdateFailed": "Couldn't update the item status.",
+    "status": {
+      "pending": "Pending",
+      "cooking": "Cooking",
+      "ready": "Ready",
+      "served": "Served"
+    }
+  },
+  "menuManage": {
+    "title": "Menu Management",
+    "back": "Back",
+    "allCategories": "All",
+    "loading": "Loading menu...",
+    "loadError": "Couldn't load the menu.",
+    "retry": "Retry",
+    "editTitle": "Edit Item",
+    "fieldName": "Name (English)",
+    "fieldNameTh": "Name (Thai)",
+    "fieldPrice": "Price (baht)",
+    "cancel": "Cancel",
+    "save": "Save",
+    "saving": "Saving..."
+  },
+  "reports": {
+    "title": "Reports",
+    "back": "Back",
+    "refresh": "Refresh",
+    "loading": "Loading reports...",
+    "loadError": "Couldn't load reports.",
+    "retry": "Retry",
+    "totalPaidToday": "Total Paid Today",
+    "billCount": "Bills Today",
+    "openBills": "Open Bills",
+    "hourlySales": "Hourly Sales",
+    "topItems": "Top Items",
+    "noData": "No data yet.",
+    "qty": "{{count}} sold",
+    "shiftHistory": "Shift History",
+    "stillOpen": "still open",
+    "openPill": "OPEN",
+    "totalSales": "Total Sales",
+    "expectedCash": "Expected Cash",
+    "countedCash": "Counted Cash",
+    "variance": "Variance"
   }
 }
