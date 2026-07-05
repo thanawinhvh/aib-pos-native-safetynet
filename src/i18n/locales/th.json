@@ -95,7 +95,8 @@
       "bookings": "การจอง",
       "stock": "สต็อก",
       "staffManage": "พนักงาน",
-      "buffetManage": "บุฟเฟต์"
+      "buffetManage": "บุฟเฟต์",
+      "delivery": "เดลิเวอรี"
     },
     "done": "เสร็จสิ้น"
   },
@@ -435,5 +436,30 @@
     "startFailed": "เริ่มบุฟเฟต์ไม่สำเร็จ",
     "startSuccess": "เริ่มบุฟเฟต์แล้ว",
     "noPackageSelected": "เลือกแพ็กเกจก่อน"
+  },
+  "delivery": {
+    "title": "เดลิเวอรี",
+    "back": "กลับ",
+    "refresh": "รีเฟรช",
+    "tabOrders": "ออเดอร์",
+    "tabRiders": "ไรเดอร์",
+    "loading": "กำลังโหลด...",
+    "loadError": "โหลดข้อมูลเดลิเวอรีไม่สำเร็จ",
+    "retry": "ลองอีกครั้ง",
+    "empty": "ยังไม่มีออเดอร์เดลิเวอรีใน 24 ชม.ที่ผ่านมา",
+    "customerFallback": "ลูกค้า",
+    "map": "แผนที่",
+    "stage": {
+      "open": "กำลังเตรียม",
+      "accepted": "ไรเดอร์มาแล้ว",
+      "out_for_delivery": "กำลังส่ง",
+      "delivered": "ส่งแล้ว"
+    },
+    "riderAppTitle": "แอปไรเดอร์",
+    "riderAppHint": "แชร์ลิงก์นี้ให้ไรเดอร์เพื่อเข้าสู่ระบบและรับงาน",
+    "onlineNow": "ออนไลน์อยู่ {{count}} คน",
+    "ridersEmpty": "ยังไม่มีไรเดอร์ เพิ่มได้ที่หน้าพนักงาน",
+    "online": "ออนไลน์",
+    "offline": "ออฟไลน์"
   }
 }

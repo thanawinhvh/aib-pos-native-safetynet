@@ -320,3 +320,24 @@ export function SaladBowlIcon({ size = DEFAULT_SIZE, color = DEFAULT_COLOR }: Ic
     </Svg>
   );
 }
+
+export function TruckIcon({ size = DEFAULT_SIZE, color = DEFAULT_COLOR }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Path
+        d="M3 7H13V16H3V7Z"
+        stroke={color}
+        strokeWidth={1.8}
+        strokeLinejoin="round"
+      />
+      <Path
+        d="M13 10H17.5L21 13.5V16H13V10Z"
+        stroke={color}
+        strokeWidth={1.8}
+        strokeLinejoin="round"
+      />
+      <Circle cx="7" cy="18" r="1.8" stroke={color} strokeWidth={1.8} />
+      <Circle cx="17.5" cy="18" r="1.8" stroke={color} strokeWidth={1.8} />
+    </Svg>
+  );
+}

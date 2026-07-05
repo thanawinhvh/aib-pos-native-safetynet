@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Modal, Pressable, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
 
-import { ChartIcon, DrinkIcon, ForkKnifeIcon, GridIcon, PeopleIcon, ReceiptIcon, SlidersIcon } from '@/components/pos/icons';
+import { ChartIcon, DrinkIcon, ForkKnifeIcon, GridIcon, PeopleIcon, ReceiptIcon, SlidersIcon, TruckIcon } from '@/components/pos/icons';
 import { PosColors } from '@/constants/theme';
 import {
   CurrencySymbol,
@@ -37,6 +37,7 @@ const PAGES = [
   { href: '/stock', labelKey: 'settings.pages.stock', Icon: GridIcon },
   { href: '/staff-login', labelKey: 'settings.pages.staffManage', Icon: PeopleIcon },
   { href: '/buffet-manage', labelKey: 'settings.pages.buffetManage', Icon: ForkKnifeIcon },
+  { href: '/delivery', labelKey: 'settings.pages.delivery', Icon: TruckIcon },
 ] as const;
 
 export function SettingsModal({ visible, onClose, onCloseShift }: SettingsModalProps) {

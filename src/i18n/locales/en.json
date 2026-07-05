@@ -95,7 +95,8 @@
       "bookings": "Bookings",
       "stock": "Stock",
       "staffManage": "Staff",
-      "buffetManage": "Buffet"
+      "buffetManage": "Buffet",
+      "delivery": "Delivery"
     },
     "done": "DONE"
   },
@@ -438,5 +439,30 @@
     "startFailed": "Couldn't start the buffet session.",
     "startSuccess": "Buffet session started.",
     "noPackageSelected": "Select a package first."
+  },
+  "delivery": {
+    "title": "Delivery",
+    "back": "Back",
+    "refresh": "Refresh",
+    "tabOrders": "Orders",
+    "tabRiders": "Riders",
+    "loading": "Loading...",
+    "loadError": "Couldn't load delivery data.",
+    "retry": "Retry",
+    "empty": "No delivery orders in the last 24h.",
+    "customerFallback": "Customer",
+    "map": "Map",
+    "stage": {
+      "open": "Preparing",
+      "accepted": "Rider Coming",
+      "out_for_delivery": "On the Way",
+      "delivered": "Delivered"
+    },
+    "riderAppTitle": "Rider App",
+    "riderAppHint": "Share this link with riders to log in and accept jobs.",
+    "onlineNow": "{{count}} online now",
+    "ridersEmpty": "No riders yet — add them from Staff.",
+    "online": "Online",
+    "offline": "Offline"
   }
 }
