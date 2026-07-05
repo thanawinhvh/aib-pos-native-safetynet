@@ -341,3 +341,19 @@ export function TruckIcon({ size = DEFAULT_SIZE, color = DEFAULT_COLOR }: IconPr
     </Svg>
   );
 }
+
+export function MusicNoteIcon({ size = DEFAULT_SIZE, color = DEFAULT_COLOR }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Path
+        d="M9 18V6L20 4V16"
+        stroke={color}
+        strokeWidth={1.8}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <Circle cx="6" cy="18" r="3" stroke={color} strokeWidth={1.8} />
+      <Circle cx="17" cy="16" r="3" stroke={color} strokeWidth={1.8} />
+    </Svg>
+  );
+}
