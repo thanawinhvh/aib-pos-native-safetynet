@@ -5,6 +5,7 @@ import { Alert, FlatList, Pressable, StyleSheet, Text, TextInput, View } from 'r
 import { CategoryRail } from '@/components/pos/category-rail';
 import { CloseShiftModal } from '@/components/pos/close-shift-modal';
 import { SearchIcon } from '@/components/pos/icons';
+import { ItemOptionsModal } from '@/components/pos/item-options-modal';
 import { MenuCard } from '@/components/pos/menu-card';
 import { OpenTablesModal } from '@/components/pos/open-tables-modal';
 import { OrderPanel } from '@/components/pos/order-panel';
@@ -12,6 +13,7 @@ import { PaymentModal } from '@/components/pos/payment-modal';
 import { SettingsModal } from '@/components/pos/settings-modal';
 import { PosColors } from '@/constants/theme';
 import { fetchCategories, fetchMenu, MenuCategory, MenuItem } from '@/data/menu';
+import { normalizeMenuOptions } from '@/data/menu-options';
 import {
   addOrderItem,
   BillSummary,
@@ -45,10 +47,16 @@ function rowsToCart(rows: OrderRow[]): {
       name: r.item_name,
       unitPrice: r.unit_price / 100,
       qty: r.quantity,
-      modifiers: r.notes ? [r.notes] : [],
+      modifiers: r.notes ? r.notes.split(', ') : [],
     })),
     sent: Object.fromEntries(rows.map((r) => [r.id, { orderId: r.id, qty: r.quantity }])),
   };
+}
+
+// Two picks of the same dish with different modifiers (e.g. spice level) are
+// separate cart lines, not one line with a mixed qty — key on both.
+function cartLineId(itemId: string, modifierNames: string[]): string {
+  return modifierNames.length === 0 ? itemId : `${itemId}::${[...modifierNames].sort().join('|')}`;
 }
 
 export default function PosScreen() {
@@ -75,6 +83,7 @@ export default function PosScreen() {
   const [showPayment, setShowPayment] = useState(false);
   const [showTables, setShowTables] = useState(false);
   const [openBillsList, setOpenBillsList] = useState<BillSummary[]>([]);
+  const [optionsItem, setOptionsItem] = useState<MenuItem | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -157,25 +166,33 @@ export default function PosScreen() {
       ? t('menu.headerTitleAll')
       : categories.find((category) => category.id === activeCategory)?.name ?? '';
 
-  const handleAdd = (item: MenuItem) => {
+  const addLineToCart = (item: MenuItem, modifierNames: string[], unitPriceBaht: number) => {
+    const lineId = cartLineId(item.id, modifierNames);
     setOrderLines((current) => {
-      const existing = current.find((line) => line.id === item.id);
+      const existing = current.find((line) => line.id === lineId);
       if (existing) {
-        return current.map((line) =>
-          line.id === item.id ? { ...line, qty: line.qty + 1 } : line
-        );
+        return current.map((line) => (line.id === lineId ? { ...line, qty: line.qty + 1 } : line));
       }
       return [
         ...current,
-        {
-          id: item.id,
-          name: itemName(item),
-          unitPrice: item.price,
-          qty: 1,
-          modifiers: [],
-        },
+        { id: lineId, name: itemName(item), unitPrice: unitPriceBaht, qty: 1, modifiers: modifierNames },
       ];
     });
+  };
+
+  const handleAdd = (item: MenuItem) => {
+    // Items with modifier groups (spice level, protein, etc.) need a choice
+    // screen first; plain items add straight to the cart like before.
+    if (normalizeMenuOptions(item.options).length > 0) {
+      setOptionsItem(item);
+      return;
+    }
+    addLineToCart(item, [], item.price);
+  };
+
+  const handleConfirmOptions = (modifierNames: string[], unitPriceBaht: number) => {
+    if (optionsItem) addLineToCart(optionsItem, modifierNames, unitPriceBaht);
+    setOptionsItem(null);
   };
 
   const handleIncrement = (id: string) => {
@@ -247,6 +264,7 @@ export default function PosScreen() {
           item_name: line.name,
           quantity: line.qty,
           unit_price: Math.round(line.unitPrice * 100),
+          notes: line.modifiers.length > 0 ? line.modifiers.join(', ') : undefined,
         });
         setSentLines((current) => ({
           ...current,
@@ -457,6 +475,13 @@ export default function PosScreen() {
         activeBillId={billId}
         onSelect={switchToBill}
         onClose={() => setShowTables(false)}
+      />
+
+      <ItemOptionsModal
+        item={optionsItem}
+        itemName={optionsItem ? itemName(optionsItem) : ''}
+        onClose={() => setOptionsItem(null)}
+        onConfirm={handleConfirmOptions}
       />
     </View>
   );

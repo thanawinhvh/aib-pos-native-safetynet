@@ -148,6 +148,10 @@
     "save": "Save",
     "saving": "Saving..."
   },
+  "itemOptions": {
+    "required": "Required",
+    "addToOrder": "ADD TO ORDER"
+  },
   "billDetail": {
     "loadError": "Couldn't load this bill.",
     "noItems": "No active items on this bill.",

@@ -49,7 +49,7 @@ export type AddOrderItemResponse = { ok: boolean; order_id: string; bill_id: str
 
 export function addOrderItem(
   billId: string,
-  item: { item_name: string; quantity: number; unit_price: number }
+  item: { item_name: string; quantity: number; unit_price: number; notes?: string }
 ): Promise<AddOrderItemResponse> {
   return apiPost<AddOrderItemResponse>('/api/orders', { bill_id: billId, route: 'kitchen', ...item });
 }
