@@ -86,7 +86,8 @@
       "bills": "Bills",
       "kitchen": "Kitchen",
       "menuManage": "Menu",
-      "reports": "Reports"
+      "reports": "Reports",
+      "categoryManage": "Categories"
     },
     "done": "DONE"
   },
@@ -153,12 +154,85 @@
     "fieldPrice": "Price (baht)",
     "cancel": "Cancel",
     "save": "Save",
-    "saving": "Saving..."
+    "saving": "Saving...",
+    "newItem": "+ New Item",
+    "delete": "Delete",
+    "deleteConfirmTitle": "Delete this item?",
+    "deleteConfirmMessage": "This will permanently remove \"{{name}}\" from the menu.",
+    "fieldCategory": "Category",
+    "fieldExtraCategories": "Also show in",
+    "fieldDescription": "Description (English)",
+    "fieldDescriptionTh": "Description (Thai)",
+    "fieldImageUrl": "Image URL",
+    "fieldImageUrlPlaceholder": "https://example.com/photo.jpg",
+    "fieldStock": "Stock",
+    "fieldStockPlaceholder": "Leave blank for unlimited",
+    "fieldNotes": "Kitchen notes",
+    "fieldTags": "Tags",
+    "fieldPromo": "Promotion",
+    "fieldOptions": "Option groups",
+    "manageTemplates": "Manage templates",
+    "promoNone": "None",
+    "promoPercent": "Percent off",
+    "promoBaht": "Baht off",
+    "promoValuePlaceholder": "Discount value",
+    "tags": {
+      "featured": "Featured",
+      "bestseller": "Bestseller",
+      "promo": "Promo"
+    }
+  },
+  "categoryManage": {
+    "title": "Category Management",
+    "back": "Back",
+    "loading": "Loading categories...",
+    "loadError": "Couldn't load categories.",
+    "retry": "Retry",
+    "itemCount": "{{count}} items",
+    "itemCount_one": "{{count}} item",
+    "routeLabel": "Station",
+    "route": {
+      "kitchen": "Kitchen",
+      "bar": "Bar",
+      "both": "Both"
+    },
+    "routeNote": "Changing a category's station controls which printer or kitchen display its items are sent to when ordered.",
+    "renameFailed": "Couldn't rename the category.",
+    "routeFailed": "Couldn't update the category's station."
+  },
+  "optionTemplates": {
+    "title": "Option Templates",
+    "apply": "Apply",
+    "delete": "Delete",
+    "deleteConfirmTitle": "Delete template?",
+    "deleteConfirmMessage": "This will permanently delete \"{{name}}\".",
+    "saveChanges": "Save changes",
+    "newTemplateNamePlaceholder": "New template name",
+    "saveNew": "Save current selection as template",
+    "done": "Done",
+    "groupCount": "{{count}} group",
+    "groupCount_other": "{{count}} groups",
+    "empty": "No saved templates yet.",
+    "loading": "Loading templates...",
+    "loadError": "Couldn't load templates.",
+    "retry": "Retry"
   },
   "itemOptions": {
     "required": "Required",
     "addToOrder": "ADD TO ORDER",
     "customAmount": "Custom"
+  },
+  "optionGroups": {
+    "groupNamePlaceholder": "Group name (e.g. Spice level)",
+    "itemNamePlaceholder": "Option name",
+    "maxSelectPlaceholder": "Max",
+    "required": "Required",
+    "addItem": "+ Add option",
+    "addGroup": "+ Add option group",
+    "mode": {
+      "single": "Single choice",
+      "multi": "Multiple choice"
+    }
   },
   "billDetail": {
     "loadError": "Couldn't load this bill.",

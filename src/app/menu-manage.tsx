@@ -14,19 +14,22 @@ import {
 } from 'react-native';
 import { Path, Svg } from 'react-native-svg';
 
-import { apiPatch, resolveApiUrl } from '@/api/client';
+import { resolveApiUrl } from '@/api/client';
 import { PencilIcon } from '@/components/pos/icons';
 import { MenuEditModal } from '@/components/pos/menu-edit-modal';
 import { PosColors } from '@/constants/theme';
-import { fetchCategories, fetchMenu, MenuCategory, MenuItem } from '@/data/menu';
+import {
+  createMenuItem,
+  deleteMenuItem,
+  fetchCategories,
+  fetchMenu,
+  MenuCategory,
+  MenuItem,
+  MenuItemInput,
+  patchMenuItem,
+} from '@/data/menu';
 import { useMoney } from '@/data/settings';
 import { SupportedLanguage } from '@/i18n';
-
-// data/menu.ts only exports read helpers — PATCH isn't wrapped there yet, so
-// this page calls apiPatch directly rather than editing that shared file.
-function patchMenuItem(itemId: string, changes: Partial<MenuItem>): Promise<MenuItem> {
-  return apiPatch<MenuItem>(`/api/menu/${itemId}`, changes);
-}
 
 const ALL_CATEGORY_ID = 'all';
 
@@ -56,6 +59,7 @@ export default function MenuManageScreen() {
   const [reloadToken, setReloadToken] = useState(0);
   const [activeCategory, setActiveCategory] = useState<string>(ALL_CATEGORY_ID);
   const [editingItem, setEditingItem] = useState<MenuItem | null>(null);
+  const [creatingItem, setCreatingItem] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -108,17 +112,36 @@ export default function MenuManageScreen() {
     }
   };
 
-  const handleSaveEdit = async (
-    itemId: string,
-    changes: { name: string; name_th: string; price: number }
-  ) => {
+  const handleSaveEdit = async (itemId: string | null, changes: MenuItemInput) => {
     try {
-      await patchMenuItem(itemId, changes);
+      if (itemId == null) {
+        await createMenuItem(changes);
+      } else {
+        await patchMenuItem(itemId, changes);
+      }
       setEditingItem(null);
+      setCreatingItem(false);
       setReloadToken((n) => n + 1);
     } catch (e) {
       Alert.alert(t('alerts.errorTitle'), e instanceof Error ? e.message : String(e));
     }
+  };
+
+  const handleDeleteItem = async (itemId: string) => {
+    try {
+      await deleteMenuItem(itemId);
+      setMenu((current) => current.filter((m) => m.id !== itemId));
+      setEditingItem(null);
+    } catch (e) {
+      Alert.alert(t('alerts.errorTitle'), e instanceof Error ? e.message : String(e));
+    }
+  };
+
+  const confirmDeleteItem = (item: MenuItem) => {
+    Alert.alert(t('menuManage.deleteConfirmTitle'), t('menuManage.deleteConfirmMessage', { name: item.name }), [
+      { text: t('menuManage.cancel'), style: 'cancel' },
+      { text: t('menuManage.delete'), style: 'destructive', onPress: () => handleDeleteItem(item.id) },
+    ]);
   };
 
   return (
@@ -132,6 +155,13 @@ export default function MenuManageScreen() {
           <BackIcon />
         </Pressable>
         <Text style={styles.title}>{t('menuManage.title')}</Text>
+
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => setCreatingItem(true)}
+          style={styles.newItemButton}>
+          <Text style={styles.newItemButtonText}>{t('menuManage.newItem')}</Text>
+        </Pressable>
       </View>
 
       <View style={styles.categoryRow}>
@@ -214,12 +244,35 @@ export default function MenuManageScreen() {
                 trackColor={{ false: PosColors.border, true: PosColors.green }}
                 thumbColor={PosColors.text}
               />
+
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={t('menuManage.delete')}
+                onPress={() => confirmDeleteItem(item)}
+                style={styles.deleteRowButton}>
+                <Text style={styles.deleteRowButtonText}>×</Text>
+              </Pressable>
             </View>
           )}
         />
       )}
 
-      <MenuEditModal item={editingItem} onClose={() => setEditingItem(null)} onSave={handleSaveEdit} />
+      <MenuEditModal
+        item={editingItem}
+        categories={categories}
+        onClose={() => setEditingItem(null)}
+        onSave={handleSaveEdit}
+        onDelete={handleDeleteItem}
+      />
+      {creatingItem && (
+        <MenuEditModal
+          item={null}
+          isNew
+          categories={categories}
+          onClose={() => setCreatingItem(false)}
+          onSave={handleSaveEdit}
+        />
+      )}
     </View>
   );
 }
@@ -249,6 +302,20 @@ const styles = StyleSheet.create({
   title: {
     color: PosColors.text,
     fontSize: 24,
+    fontWeight: '800',
+    flex: 1,
+  },
+  newItemButton: {
+    height: 44,
+    paddingHorizontal: 18,
+    borderRadius: 22,
+    backgroundColor: PosColors.purple,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  newItemButtonText: {
+    color: PosColors.text,
+    fontSize: 15,
     fontWeight: '800',
   },
   categoryRow: {
@@ -322,6 +389,19 @@ const styles = StyleSheet.create({
     borderColor: PosColors.border,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  deleteRowButton: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  deleteRowButtonText: {
+    color: '#EF4444',
+    fontSize: 22,
+    fontWeight: '700',
+    lineHeight: 22,
   },
   centerMessage: {
     flex: 1,

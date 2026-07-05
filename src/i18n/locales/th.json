@@ -86,7 +86,8 @@
       "bills": "บิล",
       "kitchen": "ครัว",
       "menuManage": "เมนู",
-      "reports": "รายงาน"
+      "reports": "รายงาน",
+      "categoryManage": "หมวดหมู่"
     },
     "done": "เสร็จสิ้น"
   },
@@ -153,12 +154,83 @@
     "fieldPrice": "ราคา (บาท)",
     "cancel": "ยกเลิก",
     "save": "บันทึก",
-    "saving": "กำลังบันทึก..."
+    "saving": "กำลังบันทึก...",
+    "newItem": "+ เพิ่มเมนู",
+    "delete": "ลบ",
+    "deleteConfirmTitle": "ลบเมนูนี้หรือไม่?",
+    "deleteConfirmMessage": "การลบ \"{{name}}\" ออกจากเมนูจะไม่สามารถย้อนกลับได้",
+    "fieldCategory": "หมวดหมู่",
+    "fieldExtraCategories": "แสดงในหมวดหมู่เพิ่มเติม",
+    "fieldDescription": "คำอธิบาย (อังกฤษ)",
+    "fieldDescriptionTh": "คำอธิบาย (ไทย)",
+    "fieldImageUrl": "ลิงก์รูปภาพ",
+    "fieldImageUrlPlaceholder": "https://example.com/photo.jpg",
+    "fieldStock": "จำนวนคงเหลือ",
+    "fieldStockPlaceholder": "เว้นว่างหากไม่จำกัด",
+    "fieldNotes": "หมายเหตุถึงครัว",
+    "fieldTags": "แท็ก",
+    "fieldPromo": "โปรโมชัน",
+    "fieldOptions": "กลุ่มตัวเลือก",
+    "manageTemplates": "จัดการเทมเพลต",
+    "promoNone": "ไม่มี",
+    "promoPercent": "ลดเป็นเปอร์เซ็นต์",
+    "promoBaht": "ลดเป็นบาท",
+    "promoValuePlaceholder": "มูลค่าส่วนลด",
+    "tags": {
+      "featured": "แนะนำ",
+      "bestseller": "ขายดี",
+      "promo": "โปรโมชัน"
+    }
+  },
+  "categoryManage": {
+    "title": "จัดการหมวดหมู่",
+    "back": "กลับ",
+    "loading": "กำลังโหลดหมวดหมู่...",
+    "loadError": "โหลดหมวดหมู่ไม่สำเร็จ",
+    "retry": "ลองใหม่",
+    "itemCount": "{{count}} รายการ",
+    "routeLabel": "สถานี",
+    "route": {
+      "kitchen": "ครัว",
+      "bar": "บาร์",
+      "both": "ทั้งคู่"
+    },
+    "routeNote": "การเปลี่ยนสถานีของหมวดหมู่จะกำหนดว่ารายการอาหารในหมวดนั้นจะถูกส่งไปยังเครื่องพิมพ์หรือจอแสดงผลในครัวใดเมื่อมีการสั่งซื้อ",
+    "renameFailed": "เปลี่ยนชื่อหมวดหมู่ไม่สำเร็จ",
+    "routeFailed": "อัปเดตสถานีของหมวดหมู่ไม่สำเร็จ"
+  },
+  "optionTemplates": {
+    "title": "เทมเพลตตัวเลือก",
+    "apply": "ใช้เทมเพลตนี้",
+    "delete": "ลบ",
+    "deleteConfirmTitle": "ลบเทมเพลต?",
+    "deleteConfirmMessage": "การลบ \"{{name}}\" นี้ไม่สามารถย้อนกลับได้",
+    "saveChanges": "บันทึกการเปลี่ยนแปลง",
+    "newTemplateNamePlaceholder": "ชื่อเทมเพลตใหม่",
+    "saveNew": "บันทึกตัวเลือกปัจจุบันเป็นเทมเพลต",
+    "done": "เสร็จสิ้น",
+    "groupCount": "{{count}} กลุ่ม",
+    "empty": "ยังไม่มีเทมเพลตที่บันทึกไว้",
+    "loading": "กำลังโหลดเทมเพลต...",
+    "loadError": "โหลดเทมเพลตไม่สำเร็จ",
+    "retry": "ลองอีกครั้ง"
   },
   "itemOptions": {
     "required": "จำเป็นต้องเลือก",
     "addToOrder": "เพิ่มลงออเดอร์",
     "customAmount": "ระบุเอง"
+  },
+  "optionGroups": {
+    "groupNamePlaceholder": "ชื่อกลุ่ม (เช่น ระดับความเผ็ด)",
+    "itemNamePlaceholder": "ชื่อตัวเลือก",
+    "maxSelectPlaceholder": "สูงสุด",
+    "required": "จำเป็นต้องเลือก",
+    "addItem": "+ เพิ่มตัวเลือก",
+    "addGroup": "+ เพิ่มกลุ่มตัวเลือก",
+    "mode": {
+      "single": "เลือกได้ 1 อย่าง",
+      "multi": "เลือกได้หลายอย่าง"
+    }
   },
   "billDetail": {
     "loadError": "โหลดบิลนี้ไม่สำเร็จ",

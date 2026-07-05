@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Modal, Pressable, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
 
-import { ChartIcon, ForkKnifeIcon, GridIcon, ReceiptIcon } from '@/components/pos/icons';
+import { ChartIcon, ForkKnifeIcon, GridIcon, ReceiptIcon, SlidersIcon } from '@/components/pos/icons';
 import { PosColors } from '@/constants/theme';
 import {
   CurrencySymbol,
@@ -30,6 +30,7 @@ const PAGES = [
   { href: '/kitchen', labelKey: 'settings.pages.kitchen', Icon: ForkKnifeIcon },
   { href: '/menu-manage', labelKey: 'settings.pages.menuManage', Icon: GridIcon },
   { href: '/reports', labelKey: 'settings.pages.reports', Icon: ChartIcon },
+  { href: '/category-manage', labelKey: 'settings.pages.categoryManage', Icon: SlidersIcon },
 ] as const;
 
 export function SettingsModal({ visible, onClose, onCloseShift }: SettingsModalProps) {
