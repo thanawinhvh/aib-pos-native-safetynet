@@ -95,6 +95,7 @@
       "barMonitor": "จอบาร์",
       "customerDisplay": "จอลูกค้า",
       "qrMenu": "QR เมนู",
+      "tableManage": "โต๊ะ & โซน",
       "bookings": "การจอง",
       "stock": "สต็อก",
       "staffManage": "พนักงาน",
@@ -311,6 +312,25 @@
     "tableHeading": "โต๊ะ {{label}}",
     "regenerate": "สร้าง QR ใหม่",
     "regenerateCaption": "QR เก่าของโต๊ะนี้ยังใช้ได้อยู่เหมือนเดิม — ไม่ได้ถูกยกเลิก"
+  },
+  "tableManage": {
+    "title": "โต๊ะ & โซน",
+    "back": "กลับ",
+    "zonePlaceholder": "โซน เช่น A",
+    "labelPlaceholder": "ชื่อโต๊ะ เช่น A1",
+    "add": "เพิ่ม",
+    "loading": "กำลังโหลด...",
+    "loadError": "โหลดรายการโต๊ะไม่สำเร็จ",
+    "retry": "ลองใหม่",
+    "empty": "ยังไม่มีโต๊ะ เพิ่มได้ด้านบน",
+    "createFailed": "เพิ่มโต๊ะไม่สำเร็จ",
+    "fieldsRequired": "กรุณาใส่ทั้งโซนและชื่อโต๊ะ",
+    "updateFailed": "บันทึกไม่สำเร็จ",
+    "deleteConfirmTitle": "ลบโต๊ะ?",
+    "deleteConfirmBody": "โต๊ะ \"{{label}}\" จะถูกลบ",
+    "deleteFailed": "ลบโต๊ะไม่สำเร็จ",
+    "cancel": "ยกเลิก",
+    "delete": "ลบ"
   },
   "bookings": {
     "title": "การจอง",
