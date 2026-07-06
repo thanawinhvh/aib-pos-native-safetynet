@@ -454,6 +454,11 @@ export default function MusicScreen() {
               ]}>
               {t('music.creditsCount', { count: credits?.total ?? 0 })}
             </Text>
+            {credits && (
+              <Text style={styles.creditsBadgeSubtext}>
+                {t('music.creditsBreakdown', { monthly: credits.monthly, bonus: credits.bonus })}
+              </Text>
+            )}
           </Pressable>
         )}
         <Pressable accessibilityRole="button" onPress={handleLogout} style={styles.logoutButton}>
@@ -820,12 +825,13 @@ const styles = StyleSheet.create({
   },
   title: { flex: 1, color: PosColors.text, fontSize: 26, fontWeight: '800' },
   creditsBadge: {
-    height: 36, paddingHorizontal: 14, borderRadius: 999,
+    minHeight: 36, paddingHorizontal: 14, paddingVertical: 6, borderRadius: 18,
     backgroundColor: PosColors.surfaceElevated,
     alignItems: 'center', justifyContent: 'center',
   },
   creditsBadgeText: { color: PosColors.text, fontSize: 13, fontWeight: '700' },
   creditsBadgeTextExhausted: { color: '#F87171' },
+  creditsBadgeSubtext: { color: PosColors.textMuted, fontSize: 10, marginTop: 1 },
   logoutButton: {
     height: 36, paddingHorizontal: 14, borderRadius: 10,
     borderWidth: 1, borderColor: PosColors.border,
