@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Modal, Pressable, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
 
-import { ChartIcon, DrinkIcon, ForkKnifeIcon, GridIcon, MusicNoteIcon, PeopleIcon, ReceiptIcon, SlidersIcon, TruckIcon } from '@/components/pos/icons';
+import { ChartIcon, DrinkIcon, ForkKnifeIcon, GridIcon, MusicNoteIcon, PeopleIcon, QrCodeIcon, ReceiptIcon, SlidersIcon, TruckIcon } from '@/components/pos/icons';
 import { PosColors } from '@/constants/theme';
 import {
   CurrencySymbol,
@@ -33,6 +33,7 @@ const PAGES = [
   { href: '/category-manage', labelKey: 'settings.pages.categoryManage', Icon: SlidersIcon },
   { href: '/bar-monitor', labelKey: 'settings.pages.barMonitor', Icon: DrinkIcon },
   { href: '/customer-display', labelKey: 'settings.pages.customerDisplay', Icon: PeopleIcon },
+  { href: '/qr-menu', labelKey: 'settings.pages.qrMenu', Icon: QrCodeIcon },
   { href: '/bookings', labelKey: 'settings.pages.bookings', Icon: PeopleIcon },
   { href: '/stock', labelKey: 'settings.pages.stock', Icon: GridIcon },
   { href: '/staff-login', labelKey: 'settings.pages.staffManage', Icon: PeopleIcon },

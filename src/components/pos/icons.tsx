@@ -372,3 +372,20 @@ export function CustomerNoteIcon({ size = DEFAULT_SIZE, color = DEFAULT_COLOR }:
     </Svg>
   );
 }
+
+export function QrCodeIcon({ size = DEFAULT_SIZE, color = DEFAULT_COLOR }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Rect x="3" y="3" width="7" height="7" rx="1" stroke={color} strokeWidth={1.8} />
+      <Rect x="14" y="3" width="7" height="7" rx="1" stroke={color} strokeWidth={1.8} />
+      <Rect x="3" y="14" width="7" height="7" rx="1" stroke={color} strokeWidth={1.8} />
+      <Rect x="5.5" y="5.5" width="2" height="2" fill={color} />
+      <Rect x="16.5" y="5.5" width="2" height="2" fill={color} />
+      <Rect x="5.5" y="16.5" width="2" height="2" fill={color} />
+      <Rect x="14" y="14" width="3" height="3" fill={color} />
+      <Rect x="18.5" y="14" width="2.5" height="2.5" fill={color} />
+      <Rect x="14" y="18.5" width="2.5" height="2.5" fill={color} />
+      <Rect x="18" y="18" width="3" height="3" fill={color} />
+    </Svg>
+  );
+}

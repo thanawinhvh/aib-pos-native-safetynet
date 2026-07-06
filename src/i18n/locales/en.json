@@ -94,6 +94,7 @@
       "categoryManage": "Categories",
       "barMonitor": "Bar Monitor",
       "customerDisplay": "Customer Display",
+      "qrMenu": "QR Menu",
       "bookings": "Bookings",
       "stock": "Stock",
       "staffManage": "Staff",
@@ -297,6 +298,13 @@
     "emptyOrder": "No items yet.",
     "totalLabel": "TOTAL",
     "exit": "Exit display mode"
+  },
+  "qrMenu": {
+    "title": "QR Menu",
+    "loading": "Loading...",
+    "error": "Couldn't load the menu link.",
+    "retry": "Retry",
+    "scanPrompt": "Scan to view the menu"
   },
   "bookings": {
     "title": "Bookings",

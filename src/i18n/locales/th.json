@@ -94,6 +94,7 @@
       "categoryManage": "หมวดหมู่",
       "barMonitor": "จอบาร์",
       "customerDisplay": "จอลูกค้า",
+      "qrMenu": "QR เมนู",
       "bookings": "การจอง",
       "stock": "สต็อก",
       "staffManage": "พนักงาน",
@@ -295,6 +296,13 @@
     "emptyOrder": "ยังไม่มีรายการ",
     "totalLabel": "ยอดรวม",
     "exit": "ออกจากโหมดแสดงผล"
+  },
+  "qrMenu": {
+    "title": "QR เมนู",
+    "loading": "กำลังโหลด...",
+    "error": "โหลดลิงก์เมนูไม่สำเร็จ",
+    "retry": "ลองใหม่",
+    "scanPrompt": "สแกนเพื่อดูเมนู"
   },
   "bookings": {
     "title": "การจอง",
