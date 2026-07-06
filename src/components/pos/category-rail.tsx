@@ -145,7 +145,6 @@ const styles = StyleSheet.create({
     width: 92,
     height: 92,
     borderRadius: 18,
-    backgroundColor: PosColors.surfaceElevated,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 28,
