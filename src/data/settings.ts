@@ -1,6 +1,8 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useSyncExternalStore } from 'react';
 
+import { apiGet } from '@/api/client';
+
 // Display-only preference: amounts are always baht in the data/API — this
 // just picks which symbol the UI prints in front of them.
 export const STORED_CURRENCY_KEY = 'pos-currency';
@@ -131,4 +133,14 @@ export async function loadStoredTaxSettings(): Promise<void> {
   } catch {
     // Ignore storage read failures and keep the defaults.
   }
+}
+
+export type RestaurantInfo = {
+  slug: string;
+  name: string;
+  plan: string;
+};
+
+export function getRestaurantInfo(): Promise<RestaurantInfo> {
+  return apiGet<RestaurantInfo>('/api/settings/restaurant-info');
 }
