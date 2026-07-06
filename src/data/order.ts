@@ -100,6 +100,12 @@ export function listOrders(billId: string): Promise<OrderRow[]> {
   return apiGet<OrderRow[]>(`/api/orders?bill_id=${billId}`);
 }
 
+// No bill_id → today's orders across every bill (kitchen/bar-wide), used for
+// live counts like "how many are still pending right now."
+export function listOrdersToday(): Promise<OrderRow[]> {
+  return apiGet<OrderRow[]>('/api/orders');
+}
+
 // Absolute quantity — the backend adjusts the bill total by the delta itself.
 // quantity 0 voids the line server-side.
 export function setOrderQuantity(orderId: string, quantity: number): Promise<unknown> {

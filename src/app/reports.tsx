@@ -7,7 +7,9 @@ import { router } from 'expo-router';
 import { apiGet, apiPost } from '@/api/client';
 import { ChartIcon } from '@/components/pos/icons';
 import { PosColors } from '@/constants/theme';
+import { listBills, listOrdersToday } from '@/data/order';
 import { useMoney } from '@/data/settings';
+import { listTables } from '@/data/tables';
 
 // ── Inline icons (matching icons.tsx style: 24x24 viewBox, strokeWidth 1.8) ──
 
@@ -87,6 +89,11 @@ export default function ReportsScreen() {
   const [error, setError] = useState(false);
   const [reloadToken, setReloadToken] = useState(0);
   const [yesterdayTotal, setYesterdayTotal] = useState<number | null>(null);
+  const [liveNow, setLiveNow] = useState<{
+    pendingOrders: number;
+    occupiedTables: number;
+    freeTables: number;
+  } | null>(null);
   const [morningReport, setMorningReport] = useState<{
     loading: boolean;
     text: string | null;
@@ -128,6 +135,25 @@ export default function ReportsScreen() {
         }
       } catch {
         if (!cancelled) setYesterdayTotal(null);
+      }
+
+      // "Right now" operational counts — separate fetch, same reasoning as
+      // the yesterday comparison: nice-to-have, must never block the main
+      // (historical) report if any of these three calls fails.
+      try {
+        const [orders, bills, tables] = await Promise.all([listOrdersToday(), listBills(), listTables()]);
+        if (cancelled) return;
+        const pendingOrders = orders.filter((o) => o.status !== 'served' && o.status !== 'cancelled').length;
+        const occupiedTableNos = new Set(
+          bills.filter((b) => b.status === 'open').map((b) => b.table_no)
+        );
+        setLiveNow({
+          pendingOrders,
+          occupiedTables: occupiedTableNos.size,
+          freeTables: Math.max(0, tables.length - occupiedTableNos.size),
+        });
+      } catch {
+        if (!cancelled) setLiveNow(null);
       }
     }
     load();
@@ -214,6 +240,26 @@ export default function ReportsScreen() {
         </View>
       ) : (
         <ScrollView contentContainerStyle={styles.content}>
+          {liveNow && (
+            <View style={styles.section}>
+              <Text style={styles.sectionTitle}>{t('reports.rightNow')}</Text>
+              <View style={styles.summaryRow}>
+                <View style={styles.summaryCard}>
+                  <Text style={styles.summaryLabel}>{t('reports.pendingOrders')}</Text>
+                  <Text style={styles.summaryValue}>{liveNow.pendingOrders}</Text>
+                </View>
+                <View style={styles.summaryCard}>
+                  <Text style={styles.summaryLabel}>{t('reports.occupiedTables')}</Text>
+                  <Text style={styles.summaryValue}>{liveNow.occupiedTables}</Text>
+                </View>
+                <View style={styles.summaryCard}>
+                  <Text style={styles.summaryLabel}>{t('reports.freeTables')}</Text>
+                  <Text style={styles.summaryValue}>{liveNow.freeTables}</Text>
+                </View>
+              </View>
+            </View>
+          )}
+
           <View style={styles.summaryRow}>
             <View style={styles.summaryCard}>
               <Text style={styles.summaryLabel}>{t('reports.totalPaidToday')}</Text>
