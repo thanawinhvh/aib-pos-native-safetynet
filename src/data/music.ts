@@ -3,6 +3,8 @@ import Constants from 'expo-constants';
 import { useSyncExternalStore } from 'react';
 import { Platform } from 'react-native';
 
+import { apiDelete, apiGet, apiPost } from '@/api/client';
+
 // MuseGen (backed by Suno) is a THIRD auth mechanism, separate from the
 // tenant X-API-Key and the staff JWT (data/auth.ts) — kept in its own
 // token slot rather than reusing setAuthToken/getAuthToken, since it's
@@ -259,3 +261,70 @@ export const MUSIC_MOODS = [
 export const GENERATION_PROGRESS_MS = 50_000;
 export const GENERATION_POLL_INTERVAL_MS = 5_000;
 export const GENERATION_POLL_TIMEOUT_MS = 6 * 60_000;
+
+// Playlist CRUD rides on the normal tenant X-API-Key auth (music.py's
+// /api/music/playlists* routes key off request.state.tenant_id, unlike the
+// MuseGen bearer token above) — no MuseGen login required to manage them.
+export type PlaylistInfo = {
+  id: string;
+  name: string;
+  is_default: boolean;
+  created_at: string;
+  updated_at: string;
+  item_count: number;
+};
+
+export type PlaylistSong = {
+  id: string;
+  musegen_song_id: string;
+  title: string;
+  style: string | null;
+  audio_url: string;
+  image_url: string | null;
+  mood: string;
+  added_at: string;
+};
+
+export type PlaylistSongInput = {
+  musegen_song_id: string;
+  title: string;
+  style?: string | null;
+  audio_url: string;
+  image_url?: string | null;
+  mood?: string;
+};
+
+export function listPlaylists(): Promise<PlaylistInfo[]> {
+  return apiGet<PlaylistInfo[]>('/api/music/playlists');
+}
+
+export function createPlaylist(name: string): Promise<{ id: string; name: string }> {
+  return apiPost('/api/music/playlists', { name });
+}
+
+export function deletePlaylist(playlistId: string): Promise<void> {
+  return apiDelete(`/api/music/playlists/${playlistId}`);
+}
+
+export function getPlaylistSongs(playlistId: string): Promise<PlaylistSong[]> {
+  return apiGet<PlaylistSong[]>(`/api/music/playlists/${playlistId}/songs`);
+}
+
+export function addSongToPlaylist(
+  playlistId: string,
+  song: PlaylistSongInput
+): Promise<{ id: string; added_at: string }> {
+  return apiPost(`/api/music/playlists/${playlistId}/songs`, song);
+}
+
+export function removeSongFromPlaylist(playlistId: string, itemId: string): Promise<void> {
+  return apiDelete(`/api/music/playlists/${playlistId}/songs/${itemId}`);
+}
+
+// MuseGen's job_id is sometimes null on a slow/timed-out generation that
+// still eventually resolved a real title — falls back to a timestamp so it
+// can still be added to a playlist (mirrors aib_v2's own frontend, which
+// does the same `job_id ?? Date.now()` fallback for this exact case).
+export function historyItemSongId(item: { job_id: string | null; created_at: string }): string {
+  return item.job_id != null ? String(item.job_id) : String(new Date(item.created_at).getTime());
+}

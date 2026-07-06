@@ -518,6 +518,8 @@
     "ideaRequired": "Please enter a song idea first.",
     "shopNameRequired": "Please enter the shop name first.",
     "history": "History",
+    "historyTab": "History",
+    "playlistsTab": "Playlists",
     "refresh": "Refresh",
     "loading": "Loading...",
     "historyEmpty": "No songs generated yet.",
@@ -526,6 +528,23 @@
       "generating": "Generating",
       "completed": "Done",
       "failed": "Failed"
+    },
+    "playlist": {
+      "addButton": "Add to playlist",
+      "addTarget": "Adding to: {{name}}",
+      "added": "Added to {{name}}",
+      "createPlaceholder": "New playlist name",
+      "createButton": "Create",
+      "nameRequired": "Enter a playlist name first.",
+      "empty": "No songs in this playlist yet.",
+      "removeButton": "Remove",
+      "cancel": "Cancel",
+      "deleteConfirmTitle": "Delete playlist?",
+      "deleteConfirmBody": "\"{{name}}\" and its songs will be removed.",
+      "deleteConfirmButton": "Delete",
+      "removeSongConfirmTitle": "Remove song?",
+      "removeSongConfirmBody": "Remove \"{{title}}\" from this playlist.",
+      "removeSongConfirmButton": "Remove"
     }
   },
   "customerNote": {

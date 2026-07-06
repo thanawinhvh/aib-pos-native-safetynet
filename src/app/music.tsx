@@ -14,26 +14,36 @@ import {
 } from 'react-native';
 import { Path, Svg } from 'react-native-svg';
 
-import { MusicNoteIcon } from '@/components/pos/icons';
+import { MinusIcon, MusicNoteIcon, PlusIcon } from '@/components/pos/icons';
 import { PosColors } from '@/constants/theme';
 import {
+  addSongToPlaylist,
   cleanStyle,
   createMusicSong,
+  createPlaylist,
+  deletePlaylist,
   GENERATION_POLL_INTERVAL_MS,
   GENERATION_POLL_TIMEOUT_MS,
   GENERATION_PROGRESS_MS,
   getMusicCredits,
   getMusicHistory,
+  getPlaylistSongs,
+  historyItemSongId,
+  listPlaylists,
   MUSIC_MOODS,
   MUSIC_STYLES,
   MusicCredits,
   MusicHistoryItem,
   museGenLogout,
+  PlaylistInfo,
+  PlaylistSong,
+  removeSongFromPlaylist,
   resolveMusicUrl,
   useMuseGenSession,
 } from '@/data/music';
 
 type Mode = 'song' | 'jingle' | 'ad';
+type RightTab = 'history' | 'playlists';
 
 function BackIcon({ size = 20, color = PosColors.text }: { size?: number; color?: string }) {
   return (
@@ -101,6 +111,13 @@ export default function MusicScreen() {
   const [history, setHistory] = useState<MusicHistoryItem[]>([]);
   const [historyLoading, setHistoryLoading] = useState(true);
 
+  const [rightTab, setRightTab] = useState<RightTab>('history');
+  const [playlists, setPlaylists] = useState<PlaylistInfo[]>([]);
+  const [selectedPlaylistId, setSelectedPlaylistId] = useState<string | null>(null);
+  const [playlistSongs, setPlaylistSongs] = useState<PlaylistSong[]>([]);
+  const [playlistSongsLoading, setPlaylistSongsLoading] = useState(false);
+  const [newPlaylistName, setNewPlaylistName] = useState('');
+
   const [generating, setGenerating] = useState(false);
   const [progress, setProgress] = useState(0);
   const [genError, setGenError] = useState<string | null>(null);
@@ -127,11 +144,37 @@ export default function MusicScreen() {
     }
   }, []);
 
+  const loadPlaylists = useCallback(async () => {
+    try {
+      const rows = await listPlaylists();
+      setPlaylists(rows);
+      setSelectedPlaylistId((current) => {
+        if (current && rows.some((p) => p.id === current)) return current;
+        return rows.find((p) => p.is_default)?.id ?? rows[0]?.id ?? null;
+      });
+    } catch {
+      // leave existing playlists in place on a refresh failure
+    }
+  }, []);
+
   useEffect(() => {
     if (!session) return;
     loadCredits();
     loadHistory();
-  }, [session, loadCredits, loadHistory]);
+    loadPlaylists();
+  }, [session, loadCredits, loadHistory, loadPlaylists]);
+
+  useEffect(() => {
+    if (!selectedPlaylistId) {
+      setPlaylistSongs([]);
+      return;
+    }
+    setPlaylistSongsLoading(true);
+    getPlaylistSongs(selectedPlaylistId)
+      .then(setPlaylistSongs)
+      .catch(() => setPlaylistSongs([]))
+      .finally(() => setPlaylistSongsLoading(false));
+  }, [selectedPlaylistId]);
 
   useEffect(() => {
     return () => {
@@ -239,6 +282,97 @@ export default function MusicScreen() {
 
   const handleLogout = () => {
     museGenLogout();
+  };
+
+  const handleCreatePlaylist = async () => {
+    const name = newPlaylistName.trim();
+    if (!name) {
+      Alert.alert(t('alerts.errorTitle'), t('music.playlist.nameRequired'));
+      return;
+    }
+    try {
+      await createPlaylist(name);
+      setNewPlaylistName('');
+      await loadPlaylists();
+    } catch (err) {
+      Alert.alert(t('alerts.errorTitle'), err instanceof Error ? err.message : String(err));
+    }
+  };
+
+  const handleDeletePlaylist = (playlist: PlaylistInfo) => {
+    if (playlist.is_default) return;
+    Alert.alert(
+      t('music.playlist.deleteConfirmTitle'),
+      t('music.playlist.deleteConfirmBody', { name: playlist.name }),
+      [
+        { text: t('music.playlist.cancel'), style: 'cancel' },
+        {
+          text: t('music.playlist.deleteConfirmButton'),
+          style: 'destructive',
+          onPress: async () => {
+            try {
+              await deletePlaylist(playlist.id);
+              if (selectedPlaylistId === playlist.id) setSelectedPlaylistId(null);
+              await loadPlaylists();
+            } catch (err) {
+              Alert.alert(t('alerts.errorTitle'), err instanceof Error ? err.message : String(err));
+            }
+          },
+        },
+      ]
+    );
+  };
+
+  // Targets whichever playlist is currently selected (defaults to the
+  // tenant's default playlist on load) rather than a hardcoded playlist —
+  // lets the shop keep multiple playlists (e.g. "Lunch", "Holiday") and
+  // pick one as the active save target from the Playlists tab.
+  const activePlaylist = playlists.find((p) => p.id === selectedPlaylistId) ?? null;
+
+  const handleAddToPlaylist = async (item: MusicHistoryItem) => {
+    if (!selectedPlaylistId) return;
+    try {
+      await addSongToPlaylist(selectedPlaylistId, {
+        musegen_song_id: historyItemSongId(item),
+        title: item.title,
+        style: cleanStyle(item.style),
+        audio_url: item.audio_url,
+        image_url: item.image_url,
+      });
+      Alert.alert(t('music.playlist.added', { name: activePlaylist?.name ?? '' }));
+      await loadPlaylists();
+      setPlaylistSongs(await getPlaylistSongs(selectedPlaylistId));
+    } catch (err) {
+      Alert.alert(t('alerts.errorTitle'), err instanceof Error ? err.message : String(err));
+    }
+  };
+
+  const handleRemoveSongFromPlaylist = (song: PlaylistSong) => {
+    if (!selectedPlaylistId) return;
+    Alert.alert(
+      t('music.playlist.removeSongConfirmTitle'),
+      t('music.playlist.removeSongConfirmBody', { title: song.title }),
+      [
+        { text: t('music.playlist.cancel'), style: 'cancel' },
+        {
+          text: t('music.playlist.removeButton'),
+          style: 'destructive',
+          onPress: async () => {
+            try {
+              await removeSongFromPlaylist(selectedPlaylistId, song.id);
+              setPlaylistSongs((prev) => prev.filter((s) => s.id !== song.id));
+              setPlaylists((prev) =>
+                prev.map((p) =>
+                  p.id === selectedPlaylistId ? { ...p, item_count: Math.max(0, p.item_count - 1) } : p
+                )
+              );
+            } catch (err) {
+              Alert.alert(t('alerts.errorTitle'), err instanceof Error ? err.message : String(err));
+            }
+          },
+        },
+      ]
+    );
   };
 
   const creditsExhausted = credits && !credits.unlimited && credits.total <= 0;
@@ -465,41 +599,149 @@ export default function MusicScreen() {
 
         <View style={styles.historyPane}>
           <View style={styles.historyHeader}>
-            <Text style={styles.historyTitle}>{t('music.history')}</Text>
-            <Pressable accessibilityRole="button" onPress={loadHistory} style={styles.historyRefresh}>
+            <View style={styles.rightTabRow}>
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => setRightTab('history')}
+                style={[styles.rightTabButton, rightTab === 'history' && styles.rightTabButtonActive]}>
+                <Text style={[styles.rightTabButtonText, rightTab === 'history' && styles.rightTabButtonTextActive]}>
+                  {t('music.historyTab')}
+                </Text>
+              </Pressable>
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => setRightTab('playlists')}
+                style={[styles.rightTabButton, rightTab === 'playlists' && styles.rightTabButtonActive]}>
+                <Text style={[styles.rightTabButtonText, rightTab === 'playlists' && styles.rightTabButtonTextActive]}>
+                  {t('music.playlistsTab')}
+                </Text>
+              </Pressable>
+            </View>
+            <Pressable
+              accessibilityRole="button"
+              onPress={rightTab === 'history' ? loadHistory : loadPlaylists}
+              style={styles.historyRefresh}>
               <Text style={styles.historyRefreshText}>{t('music.refresh')}</Text>
             </Pressable>
           </View>
-          <ScrollView contentContainerStyle={styles.historyList}>
-            {historyLoading ? (
-              <Text style={styles.centerText}>{t('music.loading')}</Text>
-            ) : history.length === 0 ? (
-              <Text style={styles.centerText}>{t('music.historyEmpty')}</Text>
-            ) : (
-              history.map((item, index) => (
-                <View key={`${item.created_at}-${index}`} style={styles.historyRow}>
+
+          {rightTab === 'history' ? (
+            <>
+              {activePlaylist && (
+                <Text style={styles.activePlaylistNote} numberOfLines={1}>
+                  {t('music.playlist.addTarget', { name: activePlaylist.name })}
+                </Text>
+              )}
+              <ScrollView contentContainerStyle={styles.historyList}>
+                {historyLoading ? (
+                  <Text style={styles.centerText}>{t('music.loading')}</Text>
+                ) : history.length === 0 ? (
+                  <Text style={styles.centerText}>{t('music.historyEmpty')}</Text>
+                ) : (
+                  history.map((item, index) => (
+                    <View key={`${item.created_at}-${index}`} style={styles.historyRow}>
+                      <Pressable
+                        accessibilityRole="button"
+                        disabled={!item.audio_url}
+                        onPress={() => item.audio_url && handlePlay(item.audio_url)}
+                        style={[styles.playButton, !item.audio_url && styles.buttonDisabled]}>
+                        <PlayIcon size={14} />
+                      </Pressable>
+                      <View style={styles.historyRowInfo}>
+                        <Text style={styles.historyRowTitle} numberOfLines={1}>
+                          {item.title}
+                        </Text>
+                        <Text style={styles.historyRowStyle} numberOfLines={1}>
+                          {cleanStyle(item.style)}
+                        </Text>
+                      </View>
+                      <Text style={styles.historyRowStatus}>
+                        {t(`music.status.${item.status}`, { defaultValue: item.status })}
+                      </Text>
+                      <Pressable
+                        accessibilityRole="button"
+                        accessibilityLabel={t('music.playlist.addButton')}
+                        disabled={!item.audio_url || !selectedPlaylistId}
+                        onPress={() => handleAddToPlaylist(item)}
+                        style={[
+                          styles.addToPlaylistButton,
+                          (!item.audio_url || !selectedPlaylistId) && styles.buttonDisabled,
+                        ]}>
+                        <PlusIcon size={14} />
+                      </Pressable>
+                    </View>
+                  ))
+                )}
+              </ScrollView>
+            </>
+          ) : (
+            <>
+              <View style={styles.createPlaylistRow}>
+                <TextInput
+                  style={[styles.fieldInput, styles.createPlaylistInput]}
+                  value={newPlaylistName}
+                  onChangeText={setNewPlaylistName}
+                  placeholder={t('music.playlist.createPlaceholder')}
+                  placeholderTextColor={PosColors.textMuted}
+                  maxLength={60}
+                />
+                <Pressable
+                  accessibilityRole="button"
+                  onPress={handleCreatePlaylist}
+                  style={styles.createPlaylistButton}>
+                  <Text style={styles.createPlaylistButtonText}>{t('music.playlist.createButton')}</Text>
+                </Pressable>
+              </View>
+              <ScrollView horizontal style={styles.playlistChipsRow} contentContainerStyle={styles.pickerRow}>
+                {playlists.map((p) => (
                   <Pressable
+                    key={p.id}
                     accessibilityRole="button"
-                    disabled={!item.audio_url}
-                    onPress={() => item.audio_url && handlePlay(item.audio_url)}
-                    style={[styles.playButton, !item.audio_url && styles.buttonDisabled]}>
-                    <PlayIcon size={14} />
+                    onPress={() => setSelectedPlaylistId(p.id)}
+                    onLongPress={() => handleDeletePlaylist(p)}
+                    style={[styles.pickerPill, p.id === selectedPlaylistId && styles.pickerPillActive]}>
+                    <Text
+                      style={[styles.pickerPillText, p.id === selectedPlaylistId && styles.pickerPillTextActive]}>
+                      {p.name} ({p.item_count})
+                    </Text>
                   </Pressable>
-                  <View style={styles.historyRowInfo}>
-                    <Text style={styles.historyRowTitle} numberOfLines={1}>
-                      {item.title}
-                    </Text>
-                    <Text style={styles.historyRowStyle} numberOfLines={1}>
-                      {cleanStyle(item.style)}
-                    </Text>
-                  </View>
-                  <Text style={styles.historyRowStatus}>
-                    {t(`music.status.${item.status}`, { defaultValue: item.status })}
-                  </Text>
-                </View>
-              ))
-            )}
-          </ScrollView>
+                ))}
+              </ScrollView>
+              <ScrollView contentContainerStyle={styles.historyList}>
+                {playlistSongsLoading ? (
+                  <Text style={styles.centerText}>{t('music.loading')}</Text>
+                ) : playlistSongs.length === 0 ? (
+                  <Text style={styles.centerText}>{t('music.playlist.empty')}</Text>
+                ) : (
+                  playlistSongs.map((song) => (
+                    <View key={song.id} style={styles.historyRow}>
+                      <Pressable
+                        accessibilityRole="button"
+                        onPress={() => handlePlay(song.audio_url)}
+                        style={styles.playButton}>
+                        <PlayIcon size={14} />
+                      </Pressable>
+                      <View style={styles.historyRowInfo}>
+                        <Text style={styles.historyRowTitle} numberOfLines={1}>
+                          {song.title}
+                        </Text>
+                        <Text style={styles.historyRowStyle} numberOfLines={1}>
+                          {song.style ? cleanStyle(song.style) : ''}
+                        </Text>
+                      </View>
+                      <Pressable
+                        accessibilityRole="button"
+                        accessibilityLabel={t('music.playlist.removeButton')}
+                        onPress={() => handleRemoveSongFromPlaylist(song)}
+                        style={styles.removeFromPlaylistButton}>
+                        <MinusIcon size={14} />
+                      </Pressable>
+                    </View>
+                  ))
+                )}
+              </ScrollView>
+            </>
+          )}
         </View>
       </View>
     </View>
@@ -612,4 +854,32 @@ const styles = StyleSheet.create({
   historyRowTitle: { color: PosColors.text, fontSize: 14, fontWeight: '700' },
   historyRowStyle: { color: PosColors.textMuted, fontSize: 12 },
   historyRowStatus: { color: PosColors.textSecondary, fontSize: 12, fontWeight: '600' },
+  addToPlaylistButton: {
+    width: 32, height: 32, borderRadius: 16,
+    backgroundColor: PosColors.surfaceElevated,
+    alignItems: 'center', justifyContent: 'center',
+  },
+  removeFromPlaylistButton: {
+    width: 32, height: 32, borderRadius: 16,
+    backgroundColor: PosColors.surfaceElevated,
+    alignItems: 'center', justifyContent: 'center',
+  },
+  rightTabRow: { flexDirection: 'row', gap: 8 },
+  rightTabButton: {
+    height: 32, paddingHorizontal: 14, borderRadius: 10,
+    alignItems: 'center', justifyContent: 'center',
+  },
+  rightTabButtonActive: { backgroundColor: PosColors.purple },
+  rightTabButtonText: { color: PosColors.textSecondary, fontSize: 14, fontWeight: '700' },
+  rightTabButtonTextActive: { color: PosColors.text },
+  activePlaylistNote: { color: PosColors.textMuted, fontSize: 12, marginTop: -4 },
+  createPlaylistRow: { flexDirection: 'row', gap: 8 },
+  createPlaylistInput: { flex: 1 },
+  createPlaylistButton: {
+    height: 48, paddingHorizontal: 16, borderRadius: 12,
+    backgroundColor: PosColors.purple,
+    alignItems: 'center', justifyContent: 'center',
+  },
+  createPlaylistButtonText: { color: PosColors.text, fontSize: 13, fontWeight: '700' },
+  playlistChipsRow: { flexGrow: 0 },
 });
