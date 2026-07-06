@@ -521,7 +521,9 @@
     "loggingIn": "Logging in...",
     "errorTitle": "Login failed",
     "errorMessage": "Invalid MuseGen username or password.",
-    "signupPrompt": "Don't have a MuseGen account? Sign up"
+    "signupPrompt": "Don't have a MuseGen account? Sign up",
+    "loginWithMuseGen": "Log in with MuseGen",
+    "orDivider": "OR"
   },
   "music": {
     "title": "AI Music",

@@ -14,6 +14,12 @@ import { apiDelete, apiGet, apiPost } from '@/api/client';
 const MUSEGEN_TOKEN_KEY = 'pos-musegen-token';
 const MUSEGEN_USER_KEY = 'pos-musegen-user';
 
+// Exported so screens can link out to MuseGen's own hosted pages directly
+// (top-up, sign-up) — confirmed URLs from the user 2026-07-06, not guessed.
+export const MUSEGEN_HOST = 'https://app.musegenx1000.com';
+export const MUSEGEN_TOPUP_URL = `${MUSEGEN_HOST}/topup`;
+export const MUSEGEN_SIGNUP_URL = `${MUSEGEN_HOST}/login`; // MuseGen's login page also hosts its sign-up flow
+
 export type MuseGenUser = {
   id: string;
   username: string;
@@ -82,15 +88,9 @@ function museGenAuthHeaders(): Record<string, string> {
   };
 }
 
-export async function museGenLogin(username: string, password: string): Promise<MuseGenUser> {
-  const res = await fetch(`${BASE_URL}/auth/musegen/login`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ username, password }),
-  });
-  const data = await handleMusicResponse<
-    MuseGenUser & { access_token: string; expires_in: number }
-  >(res);
+async function persistMuseGenSession(
+  data: MuseGenUser & { access_token: string; expires_in: number }
+): Promise<MuseGenUser> {
   museGenToken = data.access_token;
   museGenUser = {
     id: data.id,
@@ -106,6 +106,55 @@ export async function museGenLogin(username: string, password: string): Promise<
   ]);
   notify();
   return museGenUser;
+}
+
+export async function museGenLogin(username: string, password: string): Promise<MuseGenUser> {
+  const res = await fetch(`${BASE_URL}/auth/musegen/login`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ username, password }),
+  });
+  const data = await handleMusicResponse<
+    MuseGenUser & { access_token: string; expires_in: number }
+  >(res);
+  return persistMuseGenSession(data);
+}
+
+// ── Redirect-based login: MuseGen hosts the actual sign-in, we never see
+// the password. `state` is a nonce we generate, hand to MuseGen, and
+// verify comes back unchanged — plain CSRF protection, no server-side
+// storage needed since it round-trips through the URL both ways.
+const MUSEGEN_AUTHORIZE_URL = `${MUSEGEN_HOST}/auth/aibpos/authorize`;
+const MUSEGEN_CALLBACK_URL = 'aibposnative://musegen-callback';
+
+let pendingMuseGenState: string | null = null;
+
+function randomState(): string {
+  return Array.from({ length: 24 }, () => Math.floor(Math.random() * 36).toString(36)).join('');
+}
+
+/** Builds the URL to open via Linking.openURL() and remembers the state to verify on return. */
+export function startMuseGenRedirectLogin(): string {
+  pendingMuseGenState = randomState();
+  const qs = new URLSearchParams({ redirect_uri: MUSEGEN_CALLBACK_URL, state: pendingMuseGenState });
+  return `${MUSEGEN_AUTHORIZE_URL}?${qs.toString()}`;
+}
+
+/** Called from the musegen-callback route once MuseGen redirects back. */
+export async function completeMuseGenRedirectLogin(code: string, state: string): Promise<MuseGenUser> {
+  if (!pendingMuseGenState || state !== pendingMuseGenState) {
+    throw new Error('Login request expired or invalid — please try again.');
+  }
+  pendingMuseGenState = null;
+  const res = await fetch(`${BASE_URL}/auth/musegen/exchange`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ code }),
+  });
+  const data = await handleMusicResponse<
+    MuseGenUser & { access_token: string; expires_in: number }
+  >(res);
+  return persistMuseGenSession(data);
 }
 
 export async function museGenLogout(): Promise<void> {
@@ -224,12 +273,6 @@ export function topUpMusicCredits(
     body: JSON.stringify({ credits }),
   }).then(handleMusicResponse<{ ok: boolean; bonus_after: number; added: number }>);
 }
-
-// Exported so screens can link out to MuseGen's own hosted pages directly
-// (top-up, sign-up) — confirmed URLs from the user 2026-07-06, not guessed.
-export const MUSEGEN_HOST = 'https://app.musegenx1000.com';
-export const MUSEGEN_TOPUP_URL = `${MUSEGEN_HOST}/topup`;
-export const MUSEGEN_SIGNUP_URL = `${MUSEGEN_HOST}/login`; // MuseGen's login page also hosts its sign-up flow
 
 // Two distinct URL namespaces that must never be cross-resolved: MuseGen
 // hosts full generated songs, the AIB backend hosts short "cut" clips

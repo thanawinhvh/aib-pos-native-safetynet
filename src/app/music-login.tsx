@@ -5,7 +5,7 @@ import { Alert, Linking, Pressable, StyleSheet, Text, TextInput, View } from 're
 import { Path, Svg } from 'react-native-svg';
 
 import { PosColors } from '@/constants/theme';
-import { museGenLogin, MUSEGEN_SIGNUP_URL } from '@/data/music';
+import { museGenLogin, MUSEGEN_SIGNUP_URL, startMuseGenRedirectLogin } from '@/data/music';
 
 function BackIcon({ size = 22, color = PosColors.text }: { size?: number; color?: string }) {
   return (
@@ -45,6 +45,19 @@ export default function MusicLoginScreen() {
 
       <View style={styles.card}>
         <Text style={styles.subtitle}>{t('musicLogin.subtitle')}</Text>
+
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => Linking.openURL(startMuseGenRedirectLogin())}
+          style={styles.museGenButton}>
+          <Text style={styles.museGenButtonText}>{t('musicLogin.loginWithMuseGen')}</Text>
+        </Pressable>
+
+        <View style={styles.dividerRow}>
+          <View style={styles.dividerLine} />
+          <Text style={styles.dividerText}>{t('musicLogin.orDivider')}</Text>
+          <View style={styles.dividerLine} />
+        </View>
 
         <Text style={styles.label}>{t('musicLogin.username')}</Text>
         <TextInput
@@ -118,6 +131,15 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
   },
   subtitle: { color: PosColors.textSecondary, fontSize: 14, marginBottom: 8 },
+  museGenButton: {
+    height: 52, borderRadius: 14,
+    backgroundColor: PosColors.surfaceElevated, borderWidth: 1, borderColor: PosColors.purple,
+    alignItems: 'center', justifyContent: 'center',
+  },
+  museGenButtonText: { color: PosColors.text, fontSize: 15, fontWeight: '800' },
+  dividerRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginVertical: 4 },
+  dividerLine: { flex: 1, height: 1, backgroundColor: PosColors.border },
+  dividerText: { color: PosColors.textMuted, fontSize: 12, fontWeight: '700' },
   label: { color: PosColors.textSecondary, fontSize: 13, fontWeight: '700' },
   input: {
     height: 52,
