@@ -225,7 +225,11 @@ export function topUpMusicCredits(
   }).then(handleMusicResponse<{ ok: boolean; bonus_after: number; added: number }>);
 }
 
-const MUSEGEN_HOST = 'https://app.musegenx1000.com';
+// Exported so screens can link out to MuseGen's own hosted pages directly
+// (top-up, sign-up) — confirmed URLs from the user 2026-07-06, not guessed.
+export const MUSEGEN_HOST = 'https://app.musegenx1000.com';
+export const MUSEGEN_TOPUP_URL = `${MUSEGEN_HOST}/topup`;
+export const MUSEGEN_SIGNUP_URL = `${MUSEGEN_HOST}/login`; // MuseGen's login page also hosts its sign-up flow
 
 // Two distinct URL namespaces that must never be cross-resolved: MuseGen
 // hosts full generated songs, the AIB backend hosts short "cut" clips

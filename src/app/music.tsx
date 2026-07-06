@@ -35,6 +35,7 @@ import {
   MusicCredits,
   MusicHistoryItem,
   museGenLogout,
+  MUSEGEN_TOPUP_URL,
   PlaylistInfo,
   PlaylistSong,
   removeSongFromPlaylist,
@@ -436,10 +437,16 @@ export default function MusicScreen() {
           <BackIcon />
         </Pressable>
         <Text style={styles.title}>{t('music.title')}</Text>
-        <View style={styles.creditsBadge}>
-          {credits?.unlimited ? (
+        {credits?.unlimited ? (
+          <View style={styles.creditsBadge}>
             <Text style={styles.creditsBadgeText}>{t('music.unlimitedCredits')}</Text>
-          ) : (
+          </View>
+        ) : (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t('music.topUpCta')}
+            onPress={() => Linking.openURL(MUSEGEN_TOPUP_URL)}
+            style={styles.creditsBadge}>
             <Text
               style={[
                 styles.creditsBadgeText,
@@ -447,8 +454,8 @@ export default function MusicScreen() {
               ]}>
               {t('music.creditsCount', { count: credits?.total ?? 0 })}
             </Text>
-          )}
-        </View>
+          </Pressable>
+        )}
         <Pressable accessibilityRole="button" onPress={handleLogout} style={styles.logoutButton}>
           <Text style={styles.logoutButtonText}>{t('music.logout')}</Text>
         </Pressable>
@@ -615,7 +622,15 @@ export default function MusicScreen() {
           </Pressable>
 
           {creditsExhausted && !generating && (
-            <Text style={styles.creditsWarning}>{t('music.creditsExhausted')}</Text>
+            <>
+              <Text style={styles.creditsWarning}>{t('music.creditsExhausted')}</Text>
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => Linking.openURL(MUSEGEN_TOPUP_URL)}
+                style={styles.topUpButton}>
+                <Text style={styles.topUpButtonText}>{t('music.topUpCta')}</Text>
+              </Pressable>
+            </>
           )}
 
           {generating && (
@@ -865,6 +880,11 @@ const styles = StyleSheet.create({
   generateButtonText: { color: PosColors.background, fontSize: 16, fontWeight: '800' },
   buttonDisabled: { opacity: 0.4 },
   creditsWarning: { color: '#F87171', fontSize: 13, textAlign: 'center' },
+  topUpButton: {
+    height: 44, borderRadius: 12, backgroundColor: PosColors.purple,
+    alignItems: 'center', justifyContent: 'center',
+  },
+  topUpButtonText: { color: PosColors.text, fontSize: 14, fontWeight: '800' },
   progressTrack: {
     height: 8, borderRadius: 4, backgroundColor: PosColors.surfaceElevated, overflow: 'hidden',
   },

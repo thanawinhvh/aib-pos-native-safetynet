@@ -520,7 +520,8 @@
     "login": "LOG IN",
     "loggingIn": "Logging in...",
     "errorTitle": "Login failed",
-    "errorMessage": "Invalid MuseGen username or password."
+    "errorMessage": "Invalid MuseGen username or password.",
+    "signupPrompt": "Don't have a MuseGen account? Sign up"
   },
   "music": {
     "title": "AI Music",
@@ -530,6 +531,7 @@
     "unlimitedCredits": "Unlimited",
     "creditsCount": "{{count}} credits",
     "creditsExhausted": "Credits exhausted — wait for next month's reset or top up.",
+    "topUpCta": "Top up credits",
     "mode": {
       "song": "Song",
       "jingle": "Jingle",

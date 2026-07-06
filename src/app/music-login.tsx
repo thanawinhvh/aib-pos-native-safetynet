@@ -1,11 +1,11 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Alert, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Alert, Linking, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Path, Svg } from 'react-native-svg';
 
 import { PosColors } from '@/constants/theme';
-import { museGenLogin } from '@/data/music';
+import { museGenLogin, MUSEGEN_SIGNUP_URL } from '@/data/music';
 
 function BackIcon({ size = 22, color = PosColors.text }: { size?: number; color?: string }) {
   return (
@@ -80,6 +80,10 @@ export default function MusicLoginScreen() {
             {busy ? t('musicLogin.loggingIn') : t('musicLogin.login')}
           </Text>
         </Pressable>
+
+        <Pressable accessibilityRole="button" onPress={() => Linking.openURL(MUSEGEN_SIGNUP_URL)} style={styles.signupLink}>
+          <Text style={styles.signupLinkText}>{t('musicLogin.signupPrompt')}</Text>
+        </Pressable>
       </View>
     </View>
   );
@@ -135,4 +139,6 @@ const styles = StyleSheet.create({
   },
   loginButtonDisabled: { opacity: 0.45 },
   loginButtonText: { color: PosColors.text, fontSize: 16, fontWeight: '800', letterSpacing: 0.5 },
+  signupLink: { alignItems: 'center', justifyContent: 'center', height: 40, marginTop: 4 },
+  signupLinkText: { color: PosColors.textSecondary, fontSize: 13, fontWeight: '600' },
 });
