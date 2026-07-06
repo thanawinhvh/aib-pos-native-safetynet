@@ -5,6 +5,7 @@ import { useColorScheme } from 'react-native';
 
 import { AnimatedSplashOverlay } from '@/components/animated-icon';
 import { loadStoredStaffSession } from '@/data/auth';
+import { loadStoredCustomerSessionNotes } from '@/data/customer-session';
 import { loadStoredMuseGenSession } from '@/data/music';
 import { loadStoredCurrency, loadStoredTaxSettings } from '@/data/settings';
 import { loadStoredLanguage } from '@/i18n';
@@ -20,6 +21,7 @@ export default function RootLayout() {
     loadStoredTaxSettings();
     loadStoredStaffSession();
     loadStoredMuseGenSession();
+    loadStoredCustomerSessionNotes();
   }, []);
 
   return (

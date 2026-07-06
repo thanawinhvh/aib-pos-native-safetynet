@@ -1,13 +1,14 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
 import { router } from 'expo-router';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Alert, FlatList, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Path as SvgPath, Svg as SvgRoot } from 'react-native-svg';
 
 import { apiGet, apiPost } from '@/api/client';
-import { PaymentModal } from '@/components/pos/payment-modal';
 import { SearchIcon } from '@/components/pos/icons';
+import { PaymentModal } from '@/components/pos/payment-modal';
 import { PosColors } from '@/constants/theme';
+import { clearCustomerSessionNote } from '@/data/customer-session';
 import { PaymentMethod } from '@/data/order';
 import { useMoney } from '@/data/settings';
 
@@ -136,6 +137,7 @@ export default function BillsScreen() {
     try {
       await apiPost(`/api/bills/${payTarget.id}/pay`, { method, amount: amountSatang });
       setPayTarget(null);
+      clearCustomerSessionNote(payTarget.id); // walk-in session note is scoped to this visit only
       await load({ silent: true });
     } catch (e) {
       Alert.alert(t('alerts.errorTitle'), e instanceof Error ? e.message : String(e));
@@ -154,6 +156,7 @@ export default function BillsScreen() {
           setBusyId(bill.id);
           try {
             await apiPost(`/api/bills/${bill.id}/cancel`, {});
+            clearCustomerSessionNote(bill.id); // walk-in session note is scoped to this visit only
             await load({ silent: true });
           } catch (e) {
             Alert.alert(t('alerts.errorTitle'), e instanceof Error ? e.message : String(e));

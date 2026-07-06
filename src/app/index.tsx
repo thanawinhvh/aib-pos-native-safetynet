@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocalSearchParams } from 'expo-router';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Alert, FlatList, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
@@ -13,6 +13,7 @@ import { OrderPanel } from '@/components/pos/order-panel';
 import { PaymentModal } from '@/components/pos/payment-modal';
 import { SettingsModal } from '@/components/pos/settings-modal';
 import { PosColors } from '@/constants/theme';
+import { clearCustomerSessionNote } from '@/data/customer-session';
 import { fetchCategories, fetchMenu, MenuCategory, MenuItem, useMenuOffline } from '@/data/menu';
 import { normalizeMenuOptions } from '@/data/menu-options';
 import {
@@ -30,8 +31,8 @@ import {
   setOrderQuantity,
   voidOrder,
 } from '@/data/order';
-import { closeShift, getCurrentShift, openShift, Shift } from '@/data/shift';
 import { useTaxInclusive, useTaxRatePercent } from '@/data/settings';
+import { closeShift, getCurrentShift, openShift, Shift } from '@/data/shift';
 import { SupportedLanguage } from '@/i18n';
 
 const DEFAULT_TABLE_NO = '12';
@@ -335,6 +336,7 @@ export default function PosScreen() {
       setOrderLines([]);
       setBillId(null);
       setSentLines({});
+      clearCustomerSessionNote(bid); // walk-in session note is scoped to this visit only
     } catch (e) {
       Alert.alert(t('alerts.errorTitle'), e instanceof Error ? e.message : String(e));
     } finally {
@@ -440,6 +442,7 @@ export default function PosScreen() {
         tableNo={tableNo}
         onChangeTable={setTableNo}
         tableLocked={billId !== null}
+        billId={billId}
         onIncrement={handleIncrement}
         onDecrement={handleDecrement}
         onSendToKitchen={handleSendToKitchen}

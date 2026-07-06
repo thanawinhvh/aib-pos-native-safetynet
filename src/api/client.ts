@@ -127,3 +127,15 @@ export async function apiPostRoot<T>(path: string, body: unknown): Promise<T> {
 export function resolveApiUrl(path: string): string {
   return /^https?:\/\//.test(path) ? path : `${BASE_URL}${path}`;
 }
+
+// React Native's WebSocket (and react-native-web's, which is just the
+// browser's) doesn't support setting custom headers — so X-API-Key can't
+// ride along the way it does on fetch. aib_v2's WS tenant resolver
+// (_resolve_websocket_tenant) explicitly supports api_key as a query param
+// for exactly this reason; keep that assembly here rather than exporting
+// DEV_API_KEY for callers to hand-roll it themselves.
+export function resolveWsUrl(path: string): string {
+  const wsBase = BASE_URL.replace(/^http:/, 'ws:').replace(/^https:/, 'wss:');
+  const separator = path.includes('?') ? '&' : '?';
+  return `${wsBase}${path}${separator}api_key=${encodeURIComponent(DEV_API_KEY)}`;
+}

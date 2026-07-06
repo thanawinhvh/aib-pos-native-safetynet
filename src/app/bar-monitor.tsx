@@ -6,6 +6,7 @@ import { Path, Svg } from 'react-native-svg';
 
 import { apiGet, apiPatch, apiPost } from '@/api/client';
 import { PosColors } from '@/constants/theme';
+import { useAdminEvents } from '@/data/realtime';
 
 const POLL_INTERVAL_MS = 10000;
 
@@ -162,6 +163,17 @@ export default function BarMonitorScreen() {
       clearInterval(interval);
     };
   }, [load, reloadToken]);
+
+  // Real-time nudge on top of the poll above: a fresh line fired or a status
+  // changed elsewhere (e.g. kitchen screen) refreshes this ticket board
+  // instantly instead of waiting up to POLL_INTERVAL_MS. The poll keeps
+  // running regardless, so a dropped socket just falls back to the old
+  // cadence.
+  useAdminEvents((event) => {
+    if (event.type === 'order_new' || event.type === 'order_status_update') {
+      load(true);
+    }
+  });
 
   const tickets = useMemo(() => groupIntoTickets(orders), [orders]);
   const visibleTickets = useMemo(

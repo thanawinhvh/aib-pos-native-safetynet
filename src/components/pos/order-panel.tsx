@@ -2,9 +2,11 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
+import { CustomerNoteModal } from '@/components/pos/customer-note-modal';
 import {
   CheckIcon,
   ChevronDownIcon,
+  CustomerNoteIcon,
   GridIcon,
   MinusIcon,
   PeopleIcon,
@@ -12,6 +14,7 @@ import {
   ReceiptIcon,
 } from '@/components/pos/icons';
 import { PosColors } from '@/constants/theme';
+import { setCustomerSessionNote, useCustomerSessionNote } from '@/data/customer-session';
 import { computeTotals, lineTotal, OrderLine } from '@/data/order';
 import { useMoney, useTaxInclusive, useTaxRatePercent, useTaxVisible } from '@/data/settings';
 
@@ -22,6 +25,10 @@ type OrderPanelProps = {
   // Editing is locked once a bill is open on the backend — switching tables
   // mid-bill would strand the open bill on the old table.
   tableLocked: boolean;
+  // null until a bill actually exists on the backend (before the first
+  // send-to-kitchen/pay) — the customer note button is disabled until then
+  // since there'd be nothing to key the note to.
+  billId: string | null;
   onIncrement: (id: string) => void;
   onDecrement: (id: string) => void;
   onSendToKitchen: () => void;
@@ -35,6 +42,7 @@ export function OrderPanel({
   tableNo,
   onChangeTable,
   tableLocked,
+  billId,
   onIncrement,
   onDecrement,
   onSendToKitchen,
@@ -51,6 +59,8 @@ export function OrderPanel({
   const hasLines = lines.length > 0 && !busy;
   const [editingTable, setEditingTable] = useState(false);
   const [tableDraft, setTableDraft] = useState(tableNo);
+  const [showNoteModal, setShowNoteModal] = useState(false);
+  const note = useCustomerSessionNote(billId);
 
   const handleSendToKitchen = () => {
     if (!hasLines) return;
@@ -66,6 +76,16 @@ export function OrderPanel({
     const next = tableDraft.trim();
     if (next) onChangeTable(next);
     setEditingTable(false);
+  };
+
+  const handleDeclineNote = () => {
+    if (billId) setCustomerSessionNote(billId, { consented: false });
+    setShowNoteModal(false);
+  };
+
+  const handleSaveNote = (fields: { name: string; allergies: string; preferences: string }) => {
+    if (billId) setCustomerSessionNote(billId, { consented: true, ...fields });
+    setShowNoteModal(false);
   };
 
   return (
@@ -112,6 +132,21 @@ export function OrderPanel({
             onPress={() => {}}
             style={styles.guestsButton}>
             <PeopleIcon size={18} color={PosColors.textSecondary} />
+          </Pressable>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t('accessibility.customerNote')}
+            disabled={!billId}
+            onPress={() => setShowNoteModal(true)}
+            style={[
+              styles.guestsButton,
+              note?.consented === true && styles.noteButtonActive,
+              !billId && styles.noteButtonDisabled,
+            ]}>
+            <CustomerNoteIcon
+              size={18}
+              color={note?.consented === true ? PosColors.background : PosColors.textSecondary}
+            />
           </Pressable>
         </View>
       </View>
@@ -190,6 +225,14 @@ export function OrderPanel({
           <Text style={styles.payButtonText}>{t('order.payAndPrint')}</Text>
         </Pressable>
       </View>
+
+      <CustomerNoteModal
+        visible={showNoteModal}
+        note={note}
+        onClose={() => setShowNoteModal(false)}
+        onDecline={handleDeclineNote}
+        onSave={handleSaveNote}
+      />
     </View>
   );
 }
@@ -253,6 +296,12 @@ const styles = StyleSheet.create({
     backgroundColor: PosColors.surfaceElevated,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  noteButtonActive: {
+    backgroundColor: PosColors.purple,
+  },
+  noteButtonDisabled: {
+    opacity: 0.4,
   },
   lineList: {
     flex: 1,
