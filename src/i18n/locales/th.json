@@ -390,7 +390,8 @@
     "morningGenerating": "กำลังสร้าง...",
     "morningError": "สร้างรายงานไม่สำเร็จ",
     "morningShare": "แชร์รายงาน",
-    "exportCsv": "CSV"
+    "exportCsv": "CSV",
+    "exportPdf": "PDF"
   },
   "stock": {
     "title": "จัดการสต็อก",

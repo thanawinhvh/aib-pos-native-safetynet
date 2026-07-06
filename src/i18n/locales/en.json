@@ -393,7 +393,8 @@
     "morningGenerating": "Generating...",
     "morningError": "Couldn't generate the report.",
     "morningShare": "Share report",
-    "exportCsv": "CSV"
+    "exportCsv": "CSV",
+    "exportPdf": "PDF"
   },
   "stock": {
     "title": "Stock Management",
