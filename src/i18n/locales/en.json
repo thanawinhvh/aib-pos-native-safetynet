@@ -12,7 +12,8 @@
     "sendToKitchen": "Send to kitchen",
     "payAndPrint": "Pay and print receipt",
     "changeTable": "Change table",
-    "openTables": "Open tables"
+    "openTables": "Open tables",
+    "customerNote": "Customer note"
   },
   "menu": {
     "all": "All",
@@ -526,5 +527,23 @@
       "completed": "Done",
       "failed": "Failed"
     }
+  },
+  "customerNote": {
+    "buttonLabel": "Note",
+    "askTitle": "Remember this customer?",
+    "askBody": "Ask if it's okay to note their name and preferences for this visit. Deleted automatically when the table closes.",
+    "consent": "Customer agrees",
+    "decline": "No thanks",
+    "declinedNotice": "Customer declined for this visit.",
+    "askAgain": "Ask again",
+    "name": "Name",
+    "namePlaceholder": "Optional",
+    "allergies": "Allergies",
+    "allergiesPlaceholder": "e.g. peanuts, shellfish",
+    "preferences": "Preferences",
+    "preferencesPlaceholder": "e.g. less spicy, no ice",
+    "save": "Save",
+    "cancel": "Cancel",
+    "savedBadge": "Noted for this visit"
   }
 }

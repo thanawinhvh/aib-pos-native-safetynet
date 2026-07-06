@@ -357,3 +357,18 @@ export function MusicNoteIcon({ size = DEFAULT_SIZE, color = DEFAULT_COLOR }: Ic
     </Svg>
   );
 }
+
+export function CustomerNoteIcon({ size = DEFAULT_SIZE, color = DEFAULT_COLOR }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Path
+        d="M4 5.5H20V15.5H9.5L5.5 19V15.5H4V5.5Z"
+        stroke={color}
+        strokeWidth={1.8}
+        strokeLinejoin="round"
+      />
+      <Path d="M7.5 9.5H16.5" stroke={color} strokeWidth={1.8} strokeLinecap="round" />
+      <Path d="M7.5 12.5H13" stroke={color} strokeWidth={1.8} strokeLinecap="round" />
+    </Svg>
+  );
+}

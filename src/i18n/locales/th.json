@@ -12,7 +12,8 @@
     "sendToKitchen": "ส่งออเดอร์เข้าครัว",
     "payAndPrint": "ชำระเงินและพิมพ์ใบเสร็จ",
     "changeTable": "เปลี่ยนโต๊ะ",
-    "openTables": "ดูโต๊ะที่เปิดอยู่"
+    "openTables": "ดูโต๊ะที่เปิดอยู่",
+    "customerNote": "จดบันทึกลูกค้า"
   },
   "menu": {
     "all": "ทั้งหมด",
@@ -523,5 +524,23 @@
       "completed": "เสร็จแล้ว",
       "failed": "ล้มเหลว"
     }
+  },
+  "customerNote": {
+    "buttonLabel": "บันทึก",
+    "askTitle": "จำลูกค้าคนนี้ไหม",
+    "askBody": "ถามลูกค้าว่าให้จดชื่อและความชอบไว้สำหรับมื้อนี้ได้ไหม ข้อมูลจะถูกลบอัตโนมัติเมื่อปิดโต๊ะ",
+    "consent": "ลูกค้ายินยอม",
+    "decline": "ไม่รับ",
+    "declinedNotice": "ลูกค้าปฏิเสธสำหรับมื้อนี้",
+    "askAgain": "ถามอีกครั้ง",
+    "name": "ชื่อ",
+    "namePlaceholder": "ไม่บังคับ",
+    "allergies": "แพ้อาหาร",
+    "allergiesPlaceholder": "เช่น ถั่ว, อาหารทะเล",
+    "preferences": "ความชอบ",
+    "preferencesPlaceholder": "เช่น ไม่เผ็ด, ไม่ใส่น้ำแข็ง",
+    "save": "บันทึก",
+    "cancel": "ยกเลิก",
+    "savedBadge": "บันทึกไว้สำหรับมื้อนี้แล้ว"
   }
 }

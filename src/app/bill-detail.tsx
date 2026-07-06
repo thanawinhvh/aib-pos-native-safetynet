@@ -15,16 +15,8 @@ import {
 import { Path, Svg } from 'react-native-svg';
 
 import { apiGet, apiPatch, apiPost } from '@/api/client';
-import { FlameIcon } from '@/components/pos/icons';
 import { PosColors } from '@/constants/theme';
-import {
-  BuffetPackage,
-  BuffetSession,
-  getBuffetSessionByBill,
-  listBuffetPackages,
-  startBuffetSession,
-  submitBuffetRound,
-} from '@/data/buffet';
+import { clearCustomerSessionNote } from '@/data/customer-session';
 import { OrderRow, voidOrder } from '@/data/order';
 import { useMoney } from '@/data/settings';
 
@@ -217,6 +209,7 @@ export default function BillDetailScreen() {
     setBusy(true);
     try {
       await apiPost(`/api/bills/${bill.id}/merge`, { target_bill_id: targetBillId });
+      clearCustomerSessionNote(bill.id); // this bill_id stops being open once merged away
       setShowMerge(false);
       router.back();
     } catch (e) {
