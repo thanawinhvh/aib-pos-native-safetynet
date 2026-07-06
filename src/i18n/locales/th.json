@@ -515,6 +515,8 @@
     "ideaRequired": "กรุณาใส่ไอเดียเพลงก่อน",
     "shopNameRequired": "กรุณาใส่ชื่อร้านก่อน",
     "history": "ประวัติ",
+    "historyTab": "ประวัติ",
+    "playlistsTab": "เพลย์ลิสต์",
     "refresh": "รีเฟรช",
     "loading": "กำลังโหลด...",
     "historyEmpty": "ยังไม่มีเพลงที่สร้างไว้",
@@ -523,6 +525,23 @@
       "generating": "กำลังสร้าง",
       "completed": "เสร็จแล้ว",
       "failed": "ล้มเหลว"
+    },
+    "playlist": {
+      "addButton": "เพิ่มลงเพลย์ลิสต์",
+      "addTarget": "กำลังเพิ่มลง: {{name}}",
+      "added": "เพิ่มลง {{name}} แล้ว",
+      "createPlaceholder": "ชื่อเพลย์ลิสต์ใหม่",
+      "createButton": "สร้าง",
+      "nameRequired": "กรุณาใส่ชื่อเพลย์ลิสต์ก่อน",
+      "empty": "ยังไม่มีเพลงในเพลย์ลิสต์นี้",
+      "removeButton": "ลบออก",
+      "cancel": "ยกเลิก",
+      "deleteConfirmTitle": "ลบเพลย์ลิสต์?",
+      "deleteConfirmBody": "\"{{name}}\" และเพลงในนั้นจะถูกลบ",
+      "deleteConfirmButton": "ลบ",
+      "removeSongConfirmTitle": "ลบเพลงออก?",
+      "removeSongConfirmBody": "ลบ \"{{title}}\" ออกจากเพลย์ลิสต์นี้",
+      "removeSongConfirmButton": "ลบออก"
     }
   },
   "customerNote": {
