@@ -34,6 +34,7 @@ const PAGES = [
   { href: '/bar-monitor', labelKey: 'settings.pages.barMonitor', Icon: DrinkIcon },
   { href: '/customer-display', labelKey: 'settings.pages.customerDisplay', Icon: PeopleIcon },
   { href: '/qr-menu', labelKey: 'settings.pages.qrMenu', Icon: QrCodeIcon },
+  { href: '/table-manage', labelKey: 'settings.pages.tableManage', Icon: GridIcon },
   { href: '/bookings', labelKey: 'settings.pages.bookings', Icon: PeopleIcon },
   { href: '/stock', labelKey: 'settings.pages.stock', Icon: GridIcon },
   { href: '/staff-login', labelKey: 'settings.pages.staffManage', Icon: PeopleIcon },

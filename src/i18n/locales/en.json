@@ -95,6 +95,7 @@
       "barMonitor": "Bar Monitor",
       "customerDisplay": "Customer Display",
       "qrMenu": "QR Menu",
+      "tableManage": "Tables & Zones",
       "bookings": "Bookings",
       "stock": "Stock",
       "staffManage": "Staff",
@@ -313,6 +314,25 @@
     "tableHeading": "Table {{label}}",
     "regenerate": "Generate a new QR",
     "regenerateCaption": "The old QR for this table will keep working too — it doesn't get revoked."
+  },
+  "tableManage": {
+    "title": "Tables & Zones",
+    "back": "Back",
+    "zonePlaceholder": "Zone, e.g. A",
+    "labelPlaceholder": "Table label, e.g. A1",
+    "add": "Add",
+    "loading": "Loading...",
+    "loadError": "Couldn't load tables.",
+    "retry": "Retry",
+    "empty": "No tables yet — add one above.",
+    "createFailed": "Couldn't add table",
+    "fieldsRequired": "Enter both a zone and a table label.",
+    "updateFailed": "Couldn't save changes",
+    "deleteConfirmTitle": "Delete table?",
+    "deleteConfirmBody": "Table \"{{label}}\" will be removed.",
+    "deleteFailed": "Couldn't delete table",
+    "cancel": "Cancel",
+    "delete": "Delete"
   },
   "bookings": {
     "title": "Bookings",
