@@ -302,7 +302,15 @@
     "loading": "กำลังโหลด...",
     "error": "โหลดลิงก์เมนูไม่สำเร็จ",
     "retry": "ลองใหม่",
-    "scanPrompt": "สแกนเพื่อดูเมนู"
+    "scanPrompt": "สแกนเพื่อดูเมนู",
+    "modeRestaurant": "ทั้งร้าน",
+    "modeTable": "ต่อโต๊ะ",
+    "tableLabelPlaceholder": "หมายเลขโต๊ะ เช่น 5 หรือ A3",
+    "showButton": "แสดง QR",
+    "tableLabelRequired": "กรุณาใส่หมายเลขโต๊ะก่อน",
+    "tableHeading": "โต๊ะ {{label}}",
+    "regenerate": "สร้าง QR ใหม่",
+    "regenerateCaption": "QR เก่าของโต๊ะนี้ยังใช้ได้อยู่เหมือนเดิม — ไม่ได้ถูกยกเลิก"
   },
   "bookings": {
     "title": "การจอง",

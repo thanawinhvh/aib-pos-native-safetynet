@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useSyncExternalStore } from 'react';
 
-import { apiGet } from '@/api/client';
+import { apiGet, apiPost } from '@/api/client';
 
 // Display-only preference: amounts are always baht in the data/API — this
 // just picks which symbol the UI prints in front of them.
@@ -143,4 +143,37 @@ export type RestaurantInfo = {
 
 export function getRestaurantInfo(): Promise<RestaurantInfo> {
   return apiGet<RestaurantInfo>('/api/settings/restaurant-info');
+}
+
+export type TableQrToken = {
+  token: string;
+  slug: string;
+};
+
+const TABLE_QR_CACHE_PREFIX = 'pos-table-qr-token:';
+
+function generateTableQrToken(tableLabel: string): Promise<TableQrToken> {
+  return apiPost<TableQrToken>('/api/menu/tables/qr-token', { table_label: tableLabel });
+}
+
+// aib_v2's qr-token endpoint mints a brand-new token on every call (no
+// lookup-by-table-label) and stores it with no TTL, so the "doesn't expire"
+// requirement means the SAME token must be reused, not that the backend
+// expires it — this caches the first-issued token per table so re-opening
+// this screen for the same table shows the same QR instead of a fresh one.
+export async function getOrCreateTableQrToken(tableLabel: string): Promise<TableQrToken> {
+  const cacheKey = TABLE_QR_CACHE_PREFIX + tableLabel;
+  const cached = await AsyncStorage.getItem(cacheKey);
+  if (cached) return JSON.parse(cached) as TableQrToken;
+  const fresh = await generateTableQrToken(tableLabel);
+  await AsyncStorage.setItem(cacheKey, JSON.stringify(fresh));
+  return fresh;
+}
+
+// Explicit override — the old token keeps working (aib_v2 never revokes it),
+// so this is for "print a fresh one" cases, not a security rotation.
+export async function regenerateTableQrToken(tableLabel: string): Promise<TableQrToken> {
+  const fresh = await generateTableQrToken(tableLabel);
+  await AsyncStorage.setItem(TABLE_QR_CACHE_PREFIX + tableLabel, JSON.stringify(fresh));
+  return fresh;
 }

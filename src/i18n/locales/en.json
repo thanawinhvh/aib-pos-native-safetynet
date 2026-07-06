@@ -304,7 +304,15 @@
     "loading": "Loading...",
     "error": "Couldn't load the menu link.",
     "retry": "Retry",
-    "scanPrompt": "Scan to view the menu"
+    "scanPrompt": "Scan to view the menu",
+    "modeRestaurant": "Whole restaurant",
+    "modeTable": "Per table",
+    "tableLabelPlaceholder": "Table number, e.g. 5 or A3",
+    "showButton": "Show QR",
+    "tableLabelRequired": "Enter a table number first.",
+    "tableHeading": "Table {{label}}",
+    "regenerate": "Generate a new QR",
+    "regenerateCaption": "The old QR for this table will keep working too — it doesn't get revoked."
   },
   "bookings": {
     "title": "Bookings",
