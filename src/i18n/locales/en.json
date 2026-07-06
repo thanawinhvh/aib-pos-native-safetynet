@@ -530,6 +530,7 @@
     "logout": "Log out",
     "unlimitedCredits": "Unlimited",
     "creditsCount": "{{count}} credits",
+    "creditsBreakdown": "{{monthly}} this month + {{bonus}} bonus",
     "creditsExhausted": "Credits exhausted — wait for next month's reset or top up.",
     "topUpCta": "Top up credits",
     "mode": {
