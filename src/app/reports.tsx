@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Path, Svg } from 'react-native-svg';
-import { Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
+import { Platform, Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 
 import { apiGet, apiPost } from '@/api/client';
@@ -189,6 +189,42 @@ export default function ReportsScreen() {
     Share.share({ message: csv, title: `sales-${summary.date}.csv` });
   };
 
+  // PDF export is web-only: React Native has no built-in print/PDF capability
+  // and no PDF-capable package is installed (or installable — no network
+  // access to add expo-print here). On web this is a real PDF via the
+  // browser's own "Save as PDF" print dialog, same technique already used
+  // in aib_v2's own frontend (Tables.tsx's QR-card print). Native platforms
+  // keep using the CSV export above instead of a fake/broken PDF button.
+  const canExportPdf = Platform.OS === 'web';
+
+  const exportPdf = () => {
+    if (!summary || !charts || Platform.OS !== 'web') return;
+    const rows = (arr: string[][]) =>
+      arr.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join('')}</tr>`).join('');
+    const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>sales-${summary.date}</title>
+      <style>
+        body { font-family: -apple-system, sans-serif; padding: 24px; color: #111; }
+        h1 { font-size: 20px; margin-bottom: 4px; }
+        h2 { font-size: 15px; margin: 20px 0 8px; }
+        table { width: 100%; border-collapse: collapse; font-size: 13px; }
+        td { padding: 4px 8px; border-bottom: 1px solid #ddd; }
+        .muted { color: #666; font-size: 13px; }
+      </style></head>
+      <body onload="window.print();window.close()">
+        <h1>${t('reports.title')} — ${summary.date}</h1>
+        <p class="muted">${t('reports.billCount')}: ${summary.bill_count} · ${t('reports.totalPaidToday')}: ${money(summary.total_paid)} · ${t('reports.openBills')}: ${summary.open_bills}</p>
+        ${liveNow ? `<p class="muted">${t('reports.rightNow')} — ${t('reports.pendingOrders')}: ${liveNow.pendingOrders} · ${t('reports.occupiedTables')}: ${liveNow.occupiedTables} · ${t('reports.freeTables')}: ${liveNow.freeTables}</p>` : ''}
+        <h2>${t('reports.hourlySales')}</h2>
+        <table>${rows(charts.hourly.map((h) => [`${h.hour}:00`, money(h.baht)]))}</table>
+        <h2>${t('reports.topItems')}</h2>
+        <table>${rows(charts.top_items.map((item, i) => [String(i + 1), item.name, String(item.qty)]))}</table>
+      </body></html>`;
+    const win = window.open('', '_blank');
+    if (!win) return;
+    win.document.write(html);
+    win.document.close();
+  };
+
   const maxHourlyBaht = Math.max(1, ...(charts?.hourly.map((h) => h.baht) ?? [0]));
   const avgBillValue =
     summary && summary.bill_count > 0 ? summary.total_paid / summary.bill_count : 0;
@@ -218,6 +254,15 @@ export default function ReportsScreen() {
           style={[styles.iconButton, (!summary || !charts) && { opacity: 0.4 }]}>
           <Text style={styles.csvButtonText}>{t('reports.exportCsv')}</Text>
         </Pressable>
+        {canExportPdf && (
+          <Pressable
+            accessibilityRole="button"
+            disabled={!summary || !charts}
+            onPress={exportPdf}
+            style={[styles.iconButton, (!summary || !charts) && { opacity: 0.4 }]}>
+            <Text style={styles.csvButtonText}>{t('reports.exportPdf')}</Text>
+          </Pressable>
+        )}
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={t('reports.refresh')}
