@@ -518,7 +518,9 @@
     "loggingIn": "กำลังเข้าสู่ระบบ...",
     "errorTitle": "เข้าสู่ระบบไม่สำเร็จ",
     "errorMessage": "ชื่อผู้ใช้หรือรหัสผ่าน MuseGen ไม่ถูกต้อง",
-    "signupPrompt": "ยังไม่มีบัญชี MuseGen? สมัครเลย"
+    "signupPrompt": "ยังไม่มีบัญชี MuseGen? สมัครเลย",
+    "loginWithMuseGen": "เข้าสู่ระบบด้วย MuseGen",
+    "orDivider": "หรือ"
   },
   "music": {
     "title": "AI Music",
