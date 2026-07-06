@@ -62,6 +62,7 @@ function PlayIcon({ size = 16, color = PosColors.text }: { size?: number; color?
 }
 
 const MODES: Mode[] = ['song', 'jingle', 'ad'];
+const HISTORY_PAGE_SIZE = 30;
 
 type FormState = {
   idea: string;
@@ -110,6 +111,8 @@ export default function MusicScreen() {
   const [credits, setCredits] = useState<MusicCredits | null>(null);
   const [history, setHistory] = useState<MusicHistoryItem[]>([]);
   const [historyLoading, setHistoryLoading] = useState(true);
+  const [historyLoadingMore, setHistoryLoadingMore] = useState(false);
+  const [historyHasMore, setHistoryHasMore] = useState(true);
 
   const [rightTab, setRightTab] = useState<RightTab>('history');
   const [playlists, setPlaylists] = useState<PlaylistInfo[]>([]);
@@ -136,13 +139,32 @@ export default function MusicScreen() {
   const loadHistory = useCallback(async () => {
     setHistoryLoading(true);
     try {
-      setHistory(await getMusicHistory({ limit: 30 }));
+      const page = await getMusicHistory({ limit: HISTORY_PAGE_SIZE });
+      setHistory(page);
+      setHistoryHasMore(page.length === HISTORY_PAGE_SIZE);
     } catch {
       // leave existing history in place on a refresh failure
     } finally {
       setHistoryLoading(false);
     }
   }, []);
+
+  // "Add to playlist" needs to reach every past song, not just the newest
+  // page — loads further pages on top of what's already shown instead of
+  // replacing it.
+  const loadMoreHistory = async () => {
+    if (historyLoadingMore || !historyHasMore) return;
+    setHistoryLoadingMore(true);
+    try {
+      const page = await getMusicHistory({ limit: HISTORY_PAGE_SIZE, offset: history.length });
+      setHistory((prev) => [...prev, ...page]);
+      setHistoryHasMore(page.length === HISTORY_PAGE_SIZE);
+    } catch {
+      // leave what's already loaded in place — user can retry the button
+    } finally {
+      setHistoryLoadingMore(false);
+    }
+  };
 
   const loadPlaylists = useCallback(async () => {
     try {
@@ -247,12 +269,19 @@ export default function MusicScreen() {
       // to match against — see data/music.ts's comment on this).
       pollTimersRef.current.poll = setInterval(async () => {
         try {
-          const latest = await getMusicHistory({ limit: 30 });
+          const latest = await getMusicHistory({ limit: HISTORY_PAGE_SIZE });
           const found = latest.find(
             (item) => item.audio_url && !baselineKeysRef.current.has(historyKey(item))
           );
           if (found) {
-            setHistory(latest);
+            // Prepend only the genuinely-new rows rather than replacing the
+            // whole list — a wholesale replace would drop any older pages
+            // the user had already pulled in via "Load more."
+            setHistory((prev) => {
+              const prevKeys = new Set(prev.map(historyKey));
+              const freshItems = latest.filter((item) => !prevKeys.has(historyKey(item)));
+              return [...freshItems, ...prev];
+            });
             setProgress(1);
             loadCredits();
             stopGeneration();
@@ -672,6 +701,17 @@ export default function MusicScreen() {
                     </View>
                   ))
                 )}
+                {!historyLoading && history.length > 0 && historyHasMore && (
+                  <Pressable
+                    accessibilityRole="button"
+                    disabled={historyLoadingMore}
+                    onPress={loadMoreHistory}
+                    style={[styles.loadMoreButton, historyLoadingMore && styles.buttonDisabled]}>
+                    <Text style={styles.loadMoreButtonText}>
+                      {historyLoadingMore ? t('music.loading') : t('music.loadMore')}
+                    </Text>
+                  </Pressable>
+                )}
               </ScrollView>
             </>
           ) : (
@@ -854,6 +894,12 @@ const styles = StyleSheet.create({
   historyRowTitle: { color: PosColors.text, fontSize: 14, fontWeight: '700' },
   historyRowStyle: { color: PosColors.textMuted, fontSize: 12 },
   historyRowStatus: { color: PosColors.textSecondary, fontSize: 12, fontWeight: '600' },
+  loadMoreButton: {
+    height: 40, borderRadius: 10, marginTop: 4,
+    backgroundColor: PosColors.surfaceElevated, borderWidth: 1, borderColor: PosColors.border,
+    alignItems: 'center', justifyContent: 'center',
+  },
+  loadMoreButtonText: { color: PosColors.textSecondary, fontSize: 13, fontWeight: '700' },
   addToPlaylistButton: {
     width: 32, height: 32, borderRadius: 16,
     backgroundColor: PosColors.surfaceElevated,
