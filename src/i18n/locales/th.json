@@ -561,6 +561,7 @@
     "refresh": "รีเฟรช",
     "loading": "กำลังโหลด...",
     "historyEmpty": "ยังไม่มีเพลงที่สร้างไว้",
+    "loadMore": "โหลดเพิ่ม",
     "status": {
       "queued": "เข้าคิว",
       "generating": "กำลังสร้าง",

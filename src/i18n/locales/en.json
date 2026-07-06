@@ -564,6 +564,7 @@
     "refresh": "Refresh",
     "loading": "Loading...",
     "historyEmpty": "No songs generated yet.",
+    "loadMore": "Load more",
     "status": {
       "queued": "Queued",
       "generating": "Generating",
