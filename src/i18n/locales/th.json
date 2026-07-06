@@ -517,7 +517,8 @@
     "login": "เข้าสู่ระบบ",
     "loggingIn": "กำลังเข้าสู่ระบบ...",
     "errorTitle": "เข้าสู่ระบบไม่สำเร็จ",
-    "errorMessage": "ชื่อผู้ใช้หรือรหัสผ่าน MuseGen ไม่ถูกต้อง"
+    "errorMessage": "ชื่อผู้ใช้หรือรหัสผ่าน MuseGen ไม่ถูกต้อง",
+    "signupPrompt": "ยังไม่มีบัญชี MuseGen? สมัครเลย"
   },
   "music": {
     "title": "AI Music",
@@ -527,6 +528,7 @@
     "unlimitedCredits": "ไม่จำกัด",
     "creditsCount": "{{count}} เครดิต",
     "creditsExhausted": "เครดิตหมดแล้ว รอรีเซ็ตเดือนหน้าหรือเติมเครดิตเพิ่ม",
+    "topUpCta": "เติมเครดิต",
     "mode": {
       "song": "เพลง",
       "jingle": "Jingle",
