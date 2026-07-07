@@ -17,6 +17,7 @@ import { SettingsModal } from '@/components/pos/settings-modal';
 import { PosColors } from '@/constants/theme';
 import { clearCustomerSessionNote } from '@/data/customer-session';
 import { fetchCategories, fetchMenu, MenuCategory, MenuItem, useMenuOffline } from '@/data/menu';
+import { Member } from '@/data/members';
 import { normalizeMenuOptions } from '@/data/menu-options';
 import {
   addOrderItem,
@@ -99,6 +100,7 @@ export default function PosScreen() {
   const [showTables, setShowTables] = useState(false);
   const [openBillsList, setOpenBillsList] = useState<BillSummary[]>([]);
   const [optionsItem, setOptionsItem] = useState<MenuItem | null>(null);
+  const [attachedMember, setAttachedMember] = useState<Member | null>(null);
   const isMenuOffline = useMenuOffline();
 
   // Bookings screen passes presetTable when the user taps "Open table".
@@ -117,6 +119,7 @@ export default function PosScreen() {
     setOrderLines([]);
     setBillId(null);
     setSentLines({});
+    setAttachedMember(null);
   }, [presetTable, presetTick]);
 
   useEffect(() => {
@@ -287,7 +290,7 @@ export default function PosScreen() {
 
   const ensureBill = async (): Promise<string> => {
     if (billId) return billId;
-    const { bill } = await openBill(tableNo);
+    const { bill } = await openBill(tableNo, attachedMember?.id ?? null);
     setBillId(bill.bill_id);
     return bill.bill_id;
   };
@@ -347,6 +350,7 @@ export default function PosScreen() {
       setOrderLines([]);
       setBillId(null);
       setSentLines({});
+      setAttachedMember(null);
       setStatsVersion((n) => n + 1);
       clearCustomerSessionNote(bid); // walk-in session note is scoped to this visit only
     } catch (e) {
@@ -381,6 +385,10 @@ export default function PosScreen() {
     setShowTables(false);
     setTableNo(bill.table_no);
     setBillId(bill.id);
+    // Not restored: the tablet doesn't currently fetch back which member (if
+    // any) is attached to this bill server-side — it stays attached on the
+    // backend, just not shown here until re-picked.
+    setAttachedMember(null);
     const rows = await listOrders(bill.id).catch(() => []);
     const { lines, sent } = rowsToCart(rows);
     setOrderLines(lines);
@@ -474,6 +482,8 @@ export default function PosScreen() {
         onChangeTable={setTableNo}
         tableLocked={billId !== null}
         billId={billId}
+        attachedMember={attachedMember}
+        onAttachMember={setAttachedMember}
         onIncrement={handleIncrement}
         onDecrement={handleDecrement}
         onSendToKitchen={handleSendToKitchen}
@@ -545,6 +555,7 @@ export default function PosScreen() {
         visible={showPayment}
         billId={billId}
         totalBaht={computeTotals(orderLines, taxRatePercent / 100, taxInclusive).total}
+        attachedMember={attachedMember}
         onCancel={() => setShowPayment(false)}
         onConfirm={handleConfirmPayment}
         busy={busy}

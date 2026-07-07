@@ -53,11 +53,33 @@ export function computeTotals(
 
 export type OpenBillResponse = {
   ok: boolean;
-  bill: { bill_id: string; table: string; customer_name: string; total: number; reused?: boolean };
+  bill: {
+    bill_id: string;
+    table: string;
+    customer_name: string;
+    total: number;
+    member_id?: string | null;
+    reused?: boolean;
+  };
 };
 
-export function openBill(tableNo: string): Promise<OpenBillResponse> {
-  return apiPost<OpenBillResponse>('/api/bills', { table_no: tableNo, customer_name: '' });
+export function openBill(tableNo: string, memberId?: string | null): Promise<OpenBillResponse> {
+  return apiPost<OpenBillResponse>('/api/bills', {
+    table_no: tableNo,
+    customer_name: '',
+    member_id: memberId ?? null,
+  });
+}
+
+// Adds to whatever discount is already on the bill, funded by deducting
+// points from the member's balance — the member must already be attached
+// to this bill via openBill's memberId param.
+export function redeemPoints(
+  billId: string,
+  memberId: string,
+  points: number
+): Promise<{ ok: boolean; subtotal: number; discount: number; total: number; member_points_balance: number }> {
+  return apiPost(`/api/bills/${billId}/redeem-points`, { member_id: memberId, points });
 }
 
 export type AddOrderItemResponse = { ok: boolean; order_id: string; bill_id: string };
@@ -71,7 +93,14 @@ export function addOrderItem(
 
 export type PayBillResponse = {
   ok: boolean;
-  bill: { bill_id: string; table: string; total: number; customer_name: string; method: string };
+  bill: {
+    bill_id: string;
+    table: string;
+    total: number;
+    customer_name: string;
+    method: string;
+    member_id?: string | null;
+  };
 };
 
 export type BillSummary = {
