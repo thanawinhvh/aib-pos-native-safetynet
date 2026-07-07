@@ -73,13 +73,19 @@ async function handleMusicResponse<T>(res: Response): Promise<T> {
 // rules) since BASE_URL there isn't exported and this module needs its
 // own request plumbing to keep the MuseGen token fully separate from
 // client.ts's staff-auth token.
+//
+// Same EXPO_PUBLIC_API_BASE_URL / EXPO_PUBLIC_API_KEY override as client.ts —
+// duplicated here (not imported) for the same reason BASE_URL itself is
+// duplicated above. Keep both files' overrides in sync.
 const metroHost = Constants.expoConfig?.hostUri?.split(':')[0];
-const BASE_URL = Platform.select({
-  web: 'http://localhost:8765',
-  default: metroHost ? `http://${metroHost}:8765` : 'http://10.0.2.2:8765',
-});
+const BASE_URL =
+  process.env.EXPO_PUBLIC_API_BASE_URL ??
+  Platform.select({
+    web: 'http://localhost:8765',
+    default: metroHost ? `http://${metroHost}:8765` : 'http://10.0.2.2:8765',
+  });
 
-const DEV_API_KEY = 'aib_dev_aroix1000_replace_me';
+const DEV_API_KEY = process.env.EXPO_PUBLIC_API_KEY ?? 'aib_dev_aroix1000_replace_me';
 
 function museGenAuthHeaders(): Record<string, string> {
   return {
