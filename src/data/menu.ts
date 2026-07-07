@@ -144,6 +144,14 @@ export function renameCategory(categoryId: string, name: string): Promise<{ ok: 
   return apiPatch<{ ok: boolean }>(`/api/menu/categories/${categoryId}`, { name });
 }
 
+// 409s (via apiDelete's thrown Error) if the category still has menu items —
+// the caller should surface that message directly rather than treat it as a
+// generic failure; the item_count already shown per category is the hint to
+// move/delete those items first.
+export function deleteCategory(categoryId: string): Promise<{ ok: boolean }> {
+  return apiDelete<{ ok: boolean }>(`/api/menu/categories/${categoryId}`);
+}
+
 export type CategoryRoute = 'kitchen' | 'bar' | 'both';
 
 export function setCategoryRoute(

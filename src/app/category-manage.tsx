@@ -5,7 +5,14 @@ import { Alert, FlatList, Pressable, StyleSheet, Text, TextInput, View } from 'r
 import { Path, Svg } from 'react-native-svg';
 
 import { PosColors } from '@/constants/theme';
-import { CategoryRoute, fetchCategories, MenuCategory, renameCategory, setCategoryRoute } from '@/data/menu';
+import {
+  CategoryRoute,
+  deleteCategory,
+  fetchCategories,
+  MenuCategory,
+  renameCategory,
+  setCategoryRoute,
+} from '@/data/menu';
 
 const ROUTES: CategoryRoute[] = ['kitchen', 'bar', 'both'];
 
@@ -104,6 +111,33 @@ export default function CategoryManageScreen() {
     }
   };
 
+  const handleDelete = (category: MenuCategory) => {
+    Alert.alert(
+      t('categoryManage.deleteConfirmTitle'),
+      t('categoryManage.deleteConfirmBody', { name: category.name }),
+      [
+        { text: t('categoryManage.cancel'), style: 'cancel' },
+        {
+          text: t('categoryManage.delete'),
+          style: 'destructive',
+          onPress: async () => {
+            const previous = categories;
+            setCategories((current) => current.filter((c) => c.id !== category.id));
+            try {
+              await deleteCategory(category.id);
+            } catch (e) {
+              setCategories(previous);
+              // The 409 "still has N items" message comes straight from the
+              // backend and is the actually useful text here — surface it
+              // verbatim rather than a generic failure message.
+              Alert.alert(t('categoryManage.deleteFailed'), e instanceof Error ? e.message : String(e));
+            }
+          },
+        },
+      ]
+    );
+  };
+
   return (
     <View style={styles.screen}>
       <View style={styles.header}>
@@ -183,6 +217,15 @@ export default function CategoryManageScreen() {
                     })}
                   </View>
                 </View>
+
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={t('categoryManage.delete')}
+                  disabled={rowBusy}
+                  onPress={() => handleDelete(category)}
+                  style={[styles.deleteButton, rowBusy && styles.routeButtonDisabled]}>
+                  <Text style={styles.deleteButtonText}>{t('categoryManage.delete')}</Text>
+                </Pressable>
               </View>
             );
           }}
@@ -305,6 +348,20 @@ const styles = StyleSheet.create({
   },
   routeButtonTextActive: {
     color: PosColors.text,
+  },
+  deleteButton: {
+    height: 40,
+    paddingHorizontal: 16,
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: PosColors.border,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  deleteButtonText: {
+    color: PosColors.textSecondary,
+    fontSize: 14,
+    fontWeight: '700',
   },
   centerMessage: {
     flex: 1,
