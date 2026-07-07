@@ -573,6 +573,7 @@
     "unlimitedCredits": "Unlimited",
     "creditsCount": "{{count}} credits",
     "creditsBreakdown": "{{monthly}} this month + {{bonus}} bonus",
+    "ggBalance": "MuseGen balance: {{balance}} GG",
     "creditsExhausted": "Credits exhausted — wait for next month's reset or top up.",
     "topUpCta": "Top up credits",
     "mode": {

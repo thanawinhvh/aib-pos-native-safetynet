@@ -570,6 +570,7 @@
     "unlimitedCredits": "ไม่จำกัด",
     "creditsCount": "{{count}} เครดิต",
     "creditsBreakdown": "{{monthly}} เดือนนี้ + {{bonus}} สะสม",
+    "ggBalance": "ยอด MuseGen: {{balance}} GG",
     "creditsExhausted": "เครดิตหมดแล้ว รอรีเซ็ตเดือนหน้าหรือเติมเครดิตเพิ่ม",
     "topUpCta": "เติมเครดิต",
     "mode": {
