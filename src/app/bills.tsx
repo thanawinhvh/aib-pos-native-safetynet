@@ -297,6 +297,9 @@ export default function BillsScreen() {
         visible={payTarget !== null}
         billId={payTarget?.id ?? null}
         totalBaht={(payTarget?.total ?? 0) / 100}
+        // This list doesn't fetch which member (if any) is attached to a
+        // bill — point redemption is only offered from the main order flow.
+        attachedMember={null}
         onCancel={() => setPayTarget(null)}
         onConfirm={handleConfirmPayment}
         busy={busyId !== null}

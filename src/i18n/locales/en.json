@@ -40,7 +40,10 @@
     "sendToKitchen": "SEND TO KITCHEN",
     "payAndPrint": "PAY & PRINT RECEIPT",
     "modifierMediumRare": "Medium Rare",
-    "modifierNoSalt": "No salt"
+    "modifierNoSalt": "No salt",
+    "attachMember": "Attach a member",
+    "memberAttached": "{{name}} · {{balance}} pts",
+    "removeMember": "Remove member"
   },
   "shift": {
     "openTitle": "Open a shift to start selling",
@@ -67,6 +70,10 @@
     "receivedPlaceholder": "Cash received (THB)",
     "shortfall": "{{amount}} short of the total",
     "change": "Change: {{amount}}",
+    "redeemLabel": "{{name}} has {{balance}} points",
+    "redeemMax": "MAX",
+    "redeemPreview": "{{amount}} off",
+    "redeemFailed": "Couldn't redeem points",
     "confirmButton": "CONFIRM PAYMENT",
     "confirming": "Processing...",
     "qrLoading": "Loading QR code...",
@@ -100,6 +107,7 @@
       "customerDisplay": "Customer Display",
       "qrMenu": "QR Menu",
       "tableManage": "Tables & Zones",
+      "memberManage": "Members",
       "bookings": "Bookings",
       "stock": "Stock",
       "staffManage": "Staff",
@@ -342,6 +350,29 @@
     "deleteFailed": "Couldn't delete table",
     "cancel": "Cancel",
     "delete": "Delete"
+  },
+  "memberManage": {
+    "title": "Members",
+    "back": "Back",
+    "searchPlaceholder": "Search phone or name...",
+    "phonePlaceholder": "Phone number",
+    "namePlaceholder": "Name",
+    "add": "Add",
+    "loading": "Loading...",
+    "loadError": "Couldn't load members.",
+    "retry": "Retry",
+    "empty": "No members yet — add one above.",
+    "createFailed": "Couldn't add member",
+    "fieldsRequired": "Enter both a phone number and a name.",
+    "updateFailed": "Couldn't save changes",
+    "pointsCount": "{{count}} pts"
+  },
+  "memberLookup": {
+    "title": "Find a member",
+    "searchPlaceholder": "Phone number or name...",
+    "noResults": "No members found.",
+    "newMemberPrompt": "No member with this number yet — add one?",
+    "createAndAttach": "Create & attach"
   },
   "bookings": {
     "title": "Bookings",

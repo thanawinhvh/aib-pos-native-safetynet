@@ -1,15 +1,17 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Image, Modal, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Alert, Image, Modal, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { PosColors } from '@/constants/theme';
-import { fetchPromptPayQr, PaymentMethod } from '@/data/order';
+import { Member, REDEEM_BAHT_PER_POINT } from '@/data/members';
+import { fetchPromptPayQr, PaymentMethod, redeemPoints } from '@/data/order';
 import { useMoney } from '@/data/settings';
 
 type PaymentModalProps = {
   visible: boolean;
   billId: string | null;
   totalBaht: number;
+  attachedMember: Member | null;
   onCancel: () => void;
   onConfirm: (method: PaymentMethod, amountSatang: number) => void;
   busy?: boolean;
@@ -21,6 +23,7 @@ export function PaymentModal({
   visible,
   billId,
   totalBaht,
+  attachedMember,
   onCancel,
   onConfirm,
   busy = false,
@@ -32,6 +35,12 @@ export function PaymentModal({
   const [qrDataUri, setQrDataUri] = useState<string | null>(null);
   const [qrError, setQrError] = useState(false);
   const [qrLoading, setQrLoading] = useState(false);
+  const [redeemInput, setRedeemInput] = useState('');
+  const [redeeming, setRedeeming] = useState(false);
+
+  useEffect(() => {
+    if (!visible) setRedeemInput('');
+  }, [visible]);
 
   // Fetch the real PromptPay QR (pre-filled with the bill total) the moment
   // staff picks that method — the restaurant may have no promptpay_id
@@ -61,14 +70,35 @@ export function PaymentModal({
   }, [visible, method, billId]);
 
   const totalSatang = Math.round(totalBaht * 100);
-  const receivedSatang = Math.round((parseFloat(receivedInput || '0') || 0) * 100);
-  const changeSatang = receivedSatang - totalSatang;
-  const shortfall = method === 'cash' && receivedSatang > 0 && receivedSatang < totalSatang;
-  const canConfirm = (method !== 'cash' || receivedSatang >= totalSatang) && !busy;
+  const maxRedeemablePoints = attachedMember
+    ? Math.min(attachedMember.points_balance, Math.floor(totalBaht / REDEEM_BAHT_PER_POINT))
+    : 0;
+  const pointsToRedeem = Math.max(0, Math.min(maxRedeemablePoints, parseInt(redeemInput, 10) || 0));
+  const redeemDiscountSatang = pointsToRedeem * REDEEM_BAHT_PER_POINT * 100;
+  const effectiveTotalSatang = Math.max(0, totalSatang - redeemDiscountSatang);
 
-  const handleConfirm = () => {
+  const receivedSatang = Math.round((parseFloat(receivedInput || '0') || 0) * 100);
+  const changeSatang = receivedSatang - effectiveTotalSatang;
+  const shortfall = method === 'cash' && receivedSatang > 0 && receivedSatang < effectiveTotalSatang;
+  const canConfirm = (method !== 'cash' || receivedSatang >= effectiveTotalSatang) && !busy && !redeeming;
+
+  const handleConfirm = async () => {
     if (!canConfirm) return;
-    onConfirm(method, method === 'cash' ? receivedSatang : totalSatang);
+    // Redemption is applied as part of confirming, not a separate "Apply"
+    // step — so an abandoned/cancelled payment never leaves a member's
+    // points spent with no bill to show for it.
+    if (pointsToRedeem > 0 && attachedMember && billId) {
+      setRedeeming(true);
+      try {
+        await redeemPoints(billId, attachedMember.id, pointsToRedeem);
+      } catch (e) {
+        setRedeeming(false);
+        Alert.alert(t('payment.redeemFailed'), e instanceof Error ? e.message : String(e));
+        return;
+      }
+      setRedeeming(false);
+    }
+    onConfirm(method, method === 'cash' ? receivedSatang : effectiveTotalSatang);
   };
 
   return (
@@ -76,7 +106,43 @@ export function PaymentModal({
       <View style={styles.overlay}>
         <View style={styles.card}>
           <Text style={styles.title}>{t('payment.title')}</Text>
-          <Text style={styles.total}>{money(totalBaht)}</Text>
+          {pointsToRedeem > 0 ? (
+            <>
+              <Text style={styles.totalStrikethrough}>{money(totalBaht)}</Text>
+              <Text style={styles.total}>{money(effectiveTotalSatang / 100)}</Text>
+            </>
+          ) : (
+            <Text style={styles.total}>{money(totalBaht)}</Text>
+          )}
+
+          {attachedMember && attachedMember.points_balance > 0 && (
+            <View style={styles.redeemBox}>
+              <Text style={styles.redeemLabel}>
+                {t('payment.redeemLabel', { name: attachedMember.name, balance: attachedMember.points_balance })}
+              </Text>
+              <View style={styles.redeemRow}>
+                <TextInput
+                  value={redeemInput}
+                  onChangeText={setRedeemInput}
+                  placeholder="0"
+                  placeholderTextColor={PosColors.textSecondary}
+                  keyboardType="numeric"
+                  style={styles.redeemInput}
+                />
+                <Pressable
+                  accessibilityRole="button"
+                  onPress={() => setRedeemInput(String(maxRedeemablePoints))}
+                  style={styles.redeemMaxButton}>
+                  <Text style={styles.redeemMaxButtonText}>{t('payment.redeemMax')}</Text>
+                </Pressable>
+              </View>
+              {pointsToRedeem > 0 && (
+                <Text style={styles.redeemPreview}>
+                  {t('payment.redeemPreview', { amount: money(redeemDiscountSatang / 100) })}
+                </Text>
+              )}
+            </View>
+          )}
 
           <View style={styles.methodRow}>
             {METHODS.map((m) => {
@@ -137,7 +203,7 @@ export function PaymentModal({
               onPress={handleConfirm}
               style={[styles.button, styles.confirmButton, !canConfirm && styles.buttonDisabled]}>
               <Text style={styles.confirmButtonText}>
-                {busy ? t('payment.confirming') : t('payment.confirmButton')}
+                {busy || redeeming ? t('payment.confirming') : t('payment.confirmButton')}
               </Text>
             </Pressable>
           </View>
@@ -173,6 +239,60 @@ const styles = StyleSheet.create({
     fontSize: 32,
     fontWeight: '800',
     marginBottom: 4,
+  },
+  totalStrikethrough: {
+    color: PosColors.textMuted,
+    fontSize: 16,
+    fontWeight: '700',
+    textDecorationLine: 'line-through',
+    marginTop: -6,
+  },
+  redeemBox: {
+    gap: 8,
+    padding: 12,
+    borderRadius: 12,
+    backgroundColor: PosColors.surfaceElevated,
+    borderWidth: 1,
+    borderColor: PosColors.border,
+  },
+  redeemLabel: {
+    color: PosColors.textSecondary,
+    fontSize: 13,
+  },
+  redeemRow: {
+    flexDirection: 'row',
+    gap: 8,
+  },
+  redeemInput: {
+    flex: 1,
+    backgroundColor: PosColors.surface,
+    borderWidth: 1,
+    borderColor: PosColors.border,
+    borderRadius: 10,
+    paddingHorizontal: 12,
+    height: 40,
+    color: PosColors.text,
+    fontSize: 14,
+  },
+  redeemMaxButton: {
+    height: 40,
+    paddingHorizontal: 14,
+    borderRadius: 10,
+    backgroundColor: PosColors.surface,
+    borderWidth: 1,
+    borderColor: PosColors.border,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  redeemMaxButtonText: {
+    color: PosColors.textSecondary,
+    fontSize: 12,
+    fontWeight: '800',
+  },
+  redeemPreview: {
+    color: PosColors.chefPickText,
+    fontSize: 13,
+    fontWeight: '700',
   },
   methodRow: {
     flexDirection: 'row',

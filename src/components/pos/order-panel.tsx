@@ -12,9 +12,12 @@ import {
   PeopleIcon,
   PlusIcon,
   ReceiptIcon,
+  XIcon,
 } from '@/components/pos/icons';
+import { MemberLookupModal } from '@/components/pos/member-lookup-modal';
 import { PosColors } from '@/constants/theme';
 import { setCustomerSessionNote, useCustomerSessionNote } from '@/data/customer-session';
+import { Member } from '@/data/members';
 import { computeTotals, lineTotal, OrderLine } from '@/data/order';
 import { useMoney, useTaxInclusive, useTaxRatePercent, useTaxVisible } from '@/data/settings';
 
@@ -29,6 +32,8 @@ type OrderPanelProps = {
   // send-to-kitchen/pay) — the customer note button is disabled until then
   // since there'd be nothing to key the note to.
   billId: string | null;
+  attachedMember: Member | null;
+  onAttachMember: (member: Member | null) => void;
   onIncrement: (id: string) => void;
   onDecrement: (id: string) => void;
   onSendToKitchen: () => void;
@@ -43,6 +48,8 @@ export function OrderPanel({
   onChangeTable,
   tableLocked,
   billId,
+  attachedMember,
+  onAttachMember,
   onIncrement,
   onDecrement,
   onSendToKitchen,
@@ -60,6 +67,7 @@ export function OrderPanel({
   const [editingTable, setEditingTable] = useState(false);
   const [tableDraft, setTableDraft] = useState(tableNo);
   const [showNoteModal, setShowNoteModal] = useState(false);
+  const [showMemberModal, setShowMemberModal] = useState(false);
   const note = useCustomerSessionNote(billId);
 
   const handleSendToKitchen = () => {
@@ -151,6 +159,31 @@ export function OrderPanel({
         </View>
       </View>
 
+      <View style={styles.memberRow}>
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => setShowMemberModal(true)}
+          style={styles.memberRowMain}>
+          <PeopleIcon size={16} color={attachedMember ? PosColors.purple : PosColors.textSecondary} />
+          <Text
+            style={[styles.memberRowText, attachedMember && styles.memberRowTextActive]}
+            numberOfLines={1}>
+            {attachedMember
+              ? t('order.memberAttached', { name: attachedMember.name, balance: attachedMember.points_balance })
+              : t('order.attachMember')}
+          </Text>
+        </Pressable>
+        {attachedMember && (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t('order.removeMember')}
+            onPress={() => onAttachMember(null)}
+            style={styles.memberRemoveButton}>
+            <XIcon size={12} color={PosColors.textMuted} />
+          </Pressable>
+        )}
+      </View>
+
       <ScrollView style={styles.lineList} contentContainerStyle={styles.lineListContent}>
         {lines.map((line) => (
           <View key={line.id} style={styles.lineRow}>
@@ -233,6 +266,15 @@ export function OrderPanel({
         onDecline={handleDeclineNote}
         onSave={handleSaveNote}
       />
+
+      <MemberLookupModal
+        visible={showMemberModal}
+        onClose={() => setShowMemberModal(false)}
+        onSelect={(member) => {
+          onAttachMember(member);
+          setShowMemberModal(false);
+        }}
+      />
     </View>
   );
 }
@@ -302,6 +344,43 @@ const styles = StyleSheet.create({
   },
   noteButtonDisabled: {
     opacity: 0.4,
+  },
+  memberRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginBottom: 12,
+  },
+  memberRowMain: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    height: 38,
+    paddingHorizontal: 12,
+    borderRadius: 10,
+    backgroundColor: PosColors.surfaceElevated,
+    borderWidth: 1,
+    borderColor: PosColors.border,
+  },
+  memberRowText: {
+    flex: 1,
+    color: PosColors.textSecondary,
+    fontSize: 13,
+    fontWeight: '700',
+  },
+  memberRowTextActive: {
+    color: PosColors.text,
+  },
+  memberRemoveButton: {
+    width: 38,
+    height: 38,
+    borderRadius: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: PosColors.surfaceElevated,
+    borderWidth: 1,
+    borderColor: PosColors.border,
   },
   lineList: {
     flex: 1,

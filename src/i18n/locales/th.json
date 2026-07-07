@@ -40,7 +40,10 @@
     "sendToKitchen": "ส่งเข้าครัว",
     "payAndPrint": "ชำระเงิน & พิมพ์ใบเสร็จ",
     "modifierMediumRare": "สุกปานกลาง",
-    "modifierNoSalt": "ไม่ใส่เกลือ"
+    "modifierNoSalt": "ไม่ใส่เกลือ",
+    "attachMember": "เพิ่มสมาชิก",
+    "memberAttached": "{{name}} · {{balance}} แต้ม",
+    "removeMember": "เอาสมาชิกออก"
   },
   "shift": {
     "openTitle": "เปิดกะก่อนเริ่มขาย",
@@ -67,6 +70,10 @@
     "receivedPlaceholder": "รับเงินสด (บาท)",
     "shortfall": "ขาดอีก {{amount}}",
     "change": "เงินทอน: {{amount}}",
+    "redeemLabel": "{{name}} มี {{balance}} แต้ม",
+    "redeemMax": "สูงสุด",
+    "redeemPreview": "ลด {{amount}}",
+    "redeemFailed": "แลกแต้มไม่สำเร็จ",
     "confirmButton": "ยืนยันการชำระเงิน",
     "confirming": "กำลังดำเนินการ...",
     "qrLoading": "กำลังโหลด QR โค้ด...",
@@ -100,6 +107,7 @@
       "customerDisplay": "จอลูกค้า",
       "qrMenu": "QR เมนู",
       "tableManage": "โต๊ะ & โซน",
+      "memberManage": "สมาชิก",
       "bookings": "การจอง",
       "stock": "สต็อก",
       "staffManage": "พนักงาน",
@@ -340,6 +348,29 @@
     "deleteFailed": "ลบโต๊ะไม่สำเร็จ",
     "cancel": "ยกเลิก",
     "delete": "ลบ"
+  },
+  "memberManage": {
+    "title": "สมาชิก",
+    "back": "กลับ",
+    "searchPlaceholder": "ค้นหาเบอร์โทรหรือชื่อ...",
+    "phonePlaceholder": "เบอร์โทรศัพท์",
+    "namePlaceholder": "ชื่อ",
+    "add": "เพิ่ม",
+    "loading": "กำลังโหลด...",
+    "loadError": "โหลดรายชื่อสมาชิกไม่สำเร็จ",
+    "retry": "ลองใหม่",
+    "empty": "ยังไม่มีสมาชิก เพิ่มได้ด้านบน",
+    "createFailed": "เพิ่มสมาชิกไม่สำเร็จ",
+    "fieldsRequired": "กรุณาใส่ทั้งเบอร์โทรและชื่อ",
+    "updateFailed": "บันทึกไม่สำเร็จ",
+    "pointsCount": "{{count}} แต้ม"
+  },
+  "memberLookup": {
+    "title": "ค้นหาสมาชิก",
+    "searchPlaceholder": "เบอร์โทรหรือชื่อ...",
+    "noResults": "ไม่พบสมาชิก",
+    "newMemberPrompt": "ยังไม่มีสมาชิกเบอร์นี้ เพิ่มเลยไหม?",
+    "createAndAttach": "สร้างและเพิ่มเข้าโต๊ะ"
   },
   "bookings": {
     "title": "การจอง",
