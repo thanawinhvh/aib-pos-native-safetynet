@@ -87,6 +87,10 @@ export default function PosScreen() {
   const [openingCash, setOpeningCash] = useState('');
   const [showSettings, setShowSettings] = useState(false);
   const [showCloseShift, setShowCloseShift] = useState(false);
+  // Voluntary open-shift entry from the Dashboard's "Open Shift" quick action
+  // — distinct from the forced gate below, which still blocks the sell
+  // screen outright whenever no shift is open.
+  const [showOpenShift, setShowOpenShift] = useState(false);
   // Bumped after payment / send-to-kitchen so the TodayStrip refetches immediately.
   const [statsVersion, setStatsVersion] = useState(0);
   // App opens on the Dashboard; "New Sale" (or the brand mark, to come back) toggles this.
@@ -399,6 +403,7 @@ export default function PosScreen() {
           <DashboardHome
             onStartSelling={() => setShowDashboard(false)}
             hasOpenShift={shift !== null}
+            onOpenShift={() => setShowOpenShift(true)}
             onCloseShift={() => setShowCloseShift(true)}
           />
         </View>
@@ -479,9 +484,17 @@ export default function PosScreen() {
       </>
       )}
 
-      {!loading && !error && !shift ? (
+      {!loading && !error && !shift && (!showDashboard || showOpenShift) ? (
         <View style={styles.shiftOverlay}>
           <View style={styles.shiftCard}>
+            {showDashboard && (
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => setShowOpenShift(false)}
+                style={styles.shiftCardClose}>
+                <Text style={styles.shiftCardCloseText}>{t('shift.cancel')}</Text>
+              </Pressable>
+            )}
             <Text style={styles.shiftTitle}>{t('shift.openTitle')}</Text>
             <TextInput
               value={staffName}
@@ -666,6 +679,14 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     padding: 24,
     gap: 12,
+  },
+  shiftCardClose: {
+    alignSelf: 'flex-end',
+  },
+  shiftCardCloseText: {
+    color: PosColors.textSecondary,
+    fontSize: 13,
+    fontWeight: '700',
   },
   shiftTitle: {
     color: PosColors.text,

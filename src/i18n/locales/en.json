@@ -630,6 +630,11 @@
     "occupiedTables": "Occupied tables",
     "pendingOrders": "Pending orders",
     "freeTables": "Free tables",
-    "closeShift": "Close Shift"
+    "closeShift": "Close Shift",
+    "cashDrawer": "Cash Drawer",
+    "cashDrawerTitle": "No cash drawer connected",
+    "cashDrawerMessage": "This tablet isn't paired with a cash drawer yet — nothing to open.",
+    "liveActivity": "Live Activity",
+    "noActivity": "No active orders right now."
   }
 }

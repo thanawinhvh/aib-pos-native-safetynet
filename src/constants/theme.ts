@@ -42,6 +42,9 @@ export const PosColors = {
   textMuted: '#5C6178',
   green: '#22C55E',
   purple: '#6366F1',
+  red: '#EF4444',
+  blue: '#3B82F6',
+  teal: '#00D9A3',
   chefPickBg: '#12351F',
   chefPickText: '#4ADE80',
 } as const;
