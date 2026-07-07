@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Alert, FlatList, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Alert, FlatList, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Path, Svg } from 'react-native-svg';
 
 import { PosColors } from '@/constants/theme';
@@ -112,28 +112,41 @@ export default function CategoryManageScreen() {
   };
 
   const handleDelete = (category: MenuCategory) => {
+    const doDelete = async () => {
+      const previous = categories;
+      setCategories((current) => current.filter((c) => c.id !== category.id));
+      try {
+        await deleteCategory(category.id);
+      } catch (e) {
+        setCategories(previous);
+        // The 409 "still has N items" message comes straight from the
+        // backend and is the actually useful text here — surface it
+        // verbatim rather than a generic failure message.
+        const message = e instanceof Error ? e.message : String(e);
+        if (Platform.OS === 'web') {
+          window.alert(`${t('categoryManage.deleteFailed')}\n${message}`);
+        } else {
+          Alert.alert(t('categoryManage.deleteFailed'), message);
+        }
+      }
+    };
+
+    // RN Web's Alert.alert is a silent no-op — on web the Delete button
+    // looked completely dead because the confirm dialog never appeared.
+    // Use the browser's own confirm there; native keeps the RN dialog.
+    if (Platform.OS === 'web') {
+      const ok = window.confirm(
+        `${t('categoryManage.deleteConfirmTitle')}\n${t('categoryManage.deleteConfirmBody', { name: category.name })}`
+      );
+      if (ok) doDelete();
+      return;
+    }
     Alert.alert(
       t('categoryManage.deleteConfirmTitle'),
       t('categoryManage.deleteConfirmBody', { name: category.name }),
       [
         { text: t('categoryManage.cancel'), style: 'cancel' },
-        {
-          text: t('categoryManage.delete'),
-          style: 'destructive',
-          onPress: async () => {
-            const previous = categories;
-            setCategories((current) => current.filter((c) => c.id !== category.id));
-            try {
-              await deleteCategory(category.id);
-            } catch (e) {
-              setCategories(previous);
-              // The 409 "still has N items" message comes straight from the
-              // backend and is the actually useful text here — surface it
-              // verbatim rather than a generic failure message.
-              Alert.alert(t('categoryManage.deleteFailed'), e instanceof Error ? e.message : String(e));
-            }
-          },
-        },
+        { text: t('categoryManage.delete'), style: 'destructive', onPress: doDelete },
       ]
     );
   };
