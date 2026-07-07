@@ -13,7 +13,11 @@
     "payAndPrint": "Pay and print receipt",
     "changeTable": "Change table",
     "openTables": "Open tables",
-    "customerNote": "Customer note"
+    "customerNote": "Customer note",
+    "playerPrevious": "Previous track",
+    "playerPlayPause": "Play or pause",
+    "playerNext": "Next track",
+    "playerClose": "Close player"
   },
   "menu": {
     "all": "All",
@@ -611,5 +615,21 @@
     "save": "Save",
     "cancel": "Cancel",
     "savedBadge": "Noted for this visit"
+  },
+  "todayStrip": {
+    "today": "Today",
+    "openTickets": "Open bills"
+  },
+  "dashboard": {
+    "title": "Dashboard",
+    "startSelling": "New Sale",
+    "manageTables": "Tables",
+    "reports": "Reports",
+    "aiMusic": "AI Music",
+    "todaySales": "Today's sales",
+    "occupiedTables": "Occupied tables",
+    "pendingOrders": "Pending orders",
+    "freeTables": "Free tables",
+    "closeShift": "Close Shift"
   }
 }

@@ -23,8 +23,9 @@ export function MenuCard({ item, onAdd, onEditPrice = () => {} }: MenuCardProps)
   const description =
     currentLanguage === 'th' ? item.description_th || item.description : item.description;
   // ponytail: no "chef's pick" concept in the backend yet — reuse the
-  // "featured" tag as the closest equivalent.
-  const isFeatured = item.tags.includes('featured');
+  // "featured" tag as the closest equivalent. Guard: menus cached by an older
+  // app version (data/menu.ts offline cache) predate the tags field entirely.
+  const isFeatured = (item.tags ?? []).includes('featured');
 
   return (
     <View style={styles.card}>

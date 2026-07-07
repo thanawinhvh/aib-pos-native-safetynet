@@ -1,15 +1,19 @@
 import { Image } from 'expo-image';
+import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import {
+  ChartIcon,
   DessertIcon,
   DrinkIcon,
   FlameIcon,
   ForkKnifeIcon,
   GearIcon,
   GridIcon,
+  MusicNoteIcon,
   NoodleBowlIcon,
+  ReceiptIcon,
   RicePlateIcon,
   SaladBowlIcon,
 } from '@/components/pos/icons';
@@ -29,6 +33,15 @@ const KEYWORD_ICONS: [RegExp, typeof GridIcon][] = [
 ];
 const ICON_ROTATION = [ForkKnifeIcon, NoodleBowlIcon, SaladBowlIcon, FlameIcon, RicePlateIcon, DrinkIcon];
 
+// The four everyday destinations, one tap from the rail — everything else
+// (setup-type pages) stays in the settings modal. Labels reuse settings.pages.*.
+const SHORTCUTS = [
+  { href: '/reports', labelKey: 'settings.pages.reports', Icon: ChartIcon },
+  { href: '/bills', labelKey: 'settings.pages.bills', Icon: ReceiptIcon },
+  { href: '/kitchen', labelKey: 'settings.pages.kitchen', Icon: ForkKnifeIcon },
+  { href: '/music', labelKey: 'settings.pages.music', Icon: MusicNoteIcon },
+] as const;
+
 function categoryIcon(name: string, index: number): typeof GridIcon {
   for (const [pattern, Icon] of KEYWORD_ICONS) {
     if (pattern.test(name)) return Icon;
@@ -37,50 +50,98 @@ function categoryIcon(name: string, index: number): typeof GridIcon {
 }
 
 type CategoryRailProps = {
-  categories: MenuCategory[];
-  active: string;
-  onSelect: (id: string) => void;
+  // Only needed in full (POS) mode — omitted/ignored in minimal mode.
+  categories?: MenuCategory[];
+  active?: string;
+  onSelect?: (id: string) => void;
   onSettingsPress: () => void;
+  onHomePress: () => void;
+  // Dashboard gets a bare rail (home button only) — the shortcuts and
+  // category browser are POS-screen-specific and would just duplicate
+  // Dashboard's own tiles if shown there too.
+  minimal?: boolean;
 };
 
-export function CategoryRail({ categories, active, onSelect, onSettingsPress }: CategoryRailProps) {
+export function CategoryRail({
+  categories = [],
+  active,
+  onSelect,
+  onSettingsPress,
+  onHomePress,
+  minimal = false,
+}: CategoryRailProps) {
   const { t, i18n } = useTranslation();
   const currentLanguage = i18n.language as SupportedLanguage;
 
   return (
     <View style={styles.rail}>
-      <View style={styles.brandMark}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={t('dashboard.title')}
+        onPress={onHomePress}
+        style={styles.brandMark}>
         <Image
           source={require('@/assets/images/brand-mark.png')}
           style={styles.brandMarkImage}
           contentFit="contain"
         />
-      </View>
+      </Pressable>
 
-      <View style={styles.categoryList}>
-        {categories.map((category, index) => {
-          const isActive = category.id === active;
-          const color = isActive ? PosColors.text : PosColors.textSecondary;
-          // 'all' keeps the grid glyph; real categories get food icons.
-          const Icon = category.id === 'all' ? GridIcon : categoryIcon(category.name, index);
+      {!minimal && (
+        <>
+          {/* Nav shortcuts sit above the menu-category browser — these are the
+              everyday destinations (reports, bills, kitchen, music), the category
+              list below is a menu-filtering tool, lower priority by comparison. */}
+          <View style={styles.shortcutGrid}>
+            {SHORTCUTS.map(({ href, labelKey, Icon }) => (
+              <Pressable
+                key={href}
+                accessibilityRole="button"
+                accessibilityLabel={t(labelKey)}
+                onPress={() => router.push(href)}
+                style={styles.shortcutButton}>
+                <Icon size={18} color={PosColors.textSecondary} />
+                <Text style={styles.shortcutLabel} numberOfLines={1}>
+                  {t(labelKey)}
+                </Text>
+              </Pressable>
+            ))}
+          </View>
 
-          return (
-            <Pressable
-              key={category.id}
-              accessibilityRole="button"
-              accessibilityLabel={t('accessibility.categoryButton', { label: category.name })}
-              onPress={() => onSelect(category.id)}
-              style={styles.categoryButton}>
-              <View style={[styles.iconWrap, isActive && styles.iconWrapActive]}>
-                <Icon size={26} color={color} />
-              </View>
-              <Text style={[styles.label, { color }]} numberOfLines={1}>
-                {category.name.toUpperCase()}
-              </Text>
-            </Pressable>
-          );
-        })}
-      </View>
+          {/* A real menu can have more categories than fit on screen — scroll
+              this list internally instead of letting it overflow into (and
+              cover) the language toggle/settings gear pinned below it. */}
+          <ScrollView
+            style={styles.categoryList}
+            contentContainerStyle={styles.categoryListContent}
+            showsVerticalScrollIndicator={false}>
+            {categories.map((category, index) => {
+              const isActive = category.id === active;
+              const color = isActive ? PosColors.text : PosColors.textSecondary;
+              // 'all' keeps the grid glyph; real categories get food icons.
+              const Icon = category.id === 'all' ? GridIcon : categoryIcon(category.name, index);
+
+              return (
+                <Pressable
+                  key={category.id}
+                  accessibilityRole="button"
+                  accessibilityLabel={t('accessibility.categoryButton', { label: category.name })}
+                  onPress={() => onSelect?.(category.id)}
+                  style={styles.categoryButton}>
+                  <View style={[styles.iconWrap, isActive && styles.iconWrapActive]}>
+                    <Icon size={26} color={color} />
+                  </View>
+                  <Text style={[styles.label, { color }]} numberOfLines={1}>
+                    {category.name.toUpperCase()}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </ScrollView>
+        </>
+      )}
+
+      {minimal && <View style={styles.categoryList} />}
 
       <View style={styles.languageToggle}>
         <Pressable
@@ -144,7 +205,6 @@ const styles = StyleSheet.create({
   brandMark: {
     width: 92,
     height: 92,
-    borderRadius: 18,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 28,
@@ -155,8 +215,12 @@ const styles = StyleSheet.create({
   },
   categoryList: {
     flex: 1,
+    width: '100%',
+  },
+  categoryListContent: {
     gap: 20,
     alignItems: 'center',
+    paddingBottom: 8,
   },
   categoryButton: {
     alignItems: 'center',
@@ -170,14 +234,40 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: 'transparent',
+    borderWidth: 1.5,
+    borderColor: PosColors.border,
   },
   iconWrapActive: {
-    backgroundColor: PosColors.purple,
+    backgroundColor: 'rgba(99,102,241,0.15)',
+    borderColor: PosColors.purple,
   },
   label: {
     fontSize: 14,
     fontWeight: '700',
     letterSpacing: 0.5,
+  },
+  shortcutGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    width: 92,
+    gap: 4,
+    justifyContent: 'center',
+    marginBottom: 16,
+    paddingBottom: 16,
+    borderBottomWidth: 1,
+    borderBottomColor: PosColors.border,
+  },
+  shortcutButton: {
+    width: 44,
+    alignItems: 'center',
+    gap: 3,
+    paddingVertical: 6,
+    borderRadius: 10,
+  },
+  shortcutLabel: {
+    fontSize: 9,
+    fontWeight: '600',
+    color: PosColors.textSecondary,
   },
   languageToggle: {
     flexDirection: 'row',

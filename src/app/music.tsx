@@ -42,6 +42,7 @@ import {
   resolveMusicUrl,
   useMuseGenSession,
 } from '@/data/music';
+import { PlayerTrack, playTrack } from '@/data/player';
 
 type Mode = 'song' | 'jingle' | 'ad';
 type RightTab = 'history' | 'playlists';
@@ -302,12 +303,32 @@ export default function MusicScreen() {
     }
   };
 
-  const handlePlay = (url: string) => {
-    // Placeholder playback: opens the audio URL via the system browser /
-    // media player. Swap for expo-audio's useAudioPlayer once that
-    // dependency is actually installed (this sandbox has no network
-    // access to fetch it) — see AI_MUSIC_BUILD_SPEC.md.
-    Linking.openURL(resolveMusicUrl(url));
+  // History objects are replaced wholesale on refetch, so tracks are keyed by
+  // historyItemSongId / playlist row id — never by object identity or index.
+  const historyTrack = (item: MusicHistoryItem): PlayerTrack => ({
+    id: historyItemSongId(item),
+    title: item.title,
+    style: item.style || null,
+    audioUrl: resolveMusicUrl(item.audio_url),
+    imageUrl: item.image_url ? resolveMusicUrl(item.image_url) : null,
+  });
+
+  const playlistTrack = (song: PlaylistSong): PlayerTrack => ({
+    id: song.id,
+    title: song.title,
+    style: song.style,
+    audioUrl: resolveMusicUrl(song.audio_url),
+    imageUrl: song.image_url ? resolveMusicUrl(song.image_url) : null,
+  });
+
+  // The visible list becomes the player queue (aib_v2 behavior), so
+  // next/prev/autoplay walk what's on screen.
+  const handlePlayHistory = (item: MusicHistoryItem) => {
+    playTrack(historyTrack(item), history.filter((h) => h.audio_url).map(historyTrack));
+  };
+
+  const handlePlayPlaylistSong = (song: PlaylistSong) => {
+    playTrack(playlistTrack(song), playlistSongs.filter((s) => s.audio_url).map(playlistTrack));
   };
 
   const handleLogout = () => {
@@ -692,7 +713,7 @@ export default function MusicScreen() {
                       <Pressable
                         accessibilityRole="button"
                         disabled={!item.audio_url}
-                        onPress={() => item.audio_url && handlePlay(item.audio_url)}
+                        onPress={() => item.audio_url && handlePlayHistory(item)}
                         style={[styles.playButton, !item.audio_url && styles.buttonDisabled]}>
                         <PlayIcon size={14} />
                       </Pressable>
@@ -777,7 +798,7 @@ export default function MusicScreen() {
                     <View key={song.id} style={styles.historyRow}>
                       <Pressable
                         accessibilityRole="button"
-                        onPress={() => handlePlay(song.audio_url)}
+                        onPress={() => handlePlayPlaylistSong(song)}
                         style={styles.playButton}>
                         <PlayIcon size={14} />
                       </Pressable>

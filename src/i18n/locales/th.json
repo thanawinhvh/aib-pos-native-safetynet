@@ -13,7 +13,11 @@
     "payAndPrint": "ชำระเงินและพิมพ์ใบเสร็จ",
     "changeTable": "เปลี่ยนโต๊ะ",
     "openTables": "ดูโต๊ะที่เปิดอยู่",
-    "customerNote": "จดบันทึกลูกค้า"
+    "customerNote": "จดบันทึกลูกค้า",
+    "playerPrevious": "เพลงก่อนหน้า",
+    "playerPlayPause": "เล่นหรือหยุดเพลง",
+    "playerNext": "เพลงถัดไป",
+    "playerClose": "ปิดเครื่องเล่นเพลง"
   },
   "menu": {
     "all": "ทั้งหมด",
@@ -608,5 +612,21 @@
     "save": "บันทึก",
     "cancel": "ยกเลิก",
     "savedBadge": "บันทึกไว้สำหรับมื้อนี้แล้ว"
+  },
+  "todayStrip": {
+    "today": "วันนี้",
+    "openTickets": "บิลค้าง"
+  },
+  "dashboard": {
+    "title": "แดชบอร์ด",
+    "startSelling": "เปิดขาย",
+    "manageTables": "จัดการโต๊ะ",
+    "reports": "รายงาน",
+    "aiMusic": "AI Music",
+    "todaySales": "ยอดขายวันนี้",
+    "occupiedTables": "โต๊ะไม่ว่าง",
+    "pendingOrders": "ออเดอร์รอ",
+    "freeTables": "โต๊ะว่าง",
+    "closeShift": "ปิดกะ"
   }
 }

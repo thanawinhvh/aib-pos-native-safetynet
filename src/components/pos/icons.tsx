@@ -70,14 +70,17 @@ export function DessertIcon({ size = DEFAULT_SIZE, color = DEFAULT_COLOR }: Icon
 }
 
 export function GearIcon({ size = DEFAULT_SIZE, color = DEFAULT_COLOR }: IconProps) {
+  // A real gear silhouette (teeth around the rim), not rays around a dot —
+  // the previous version was visually indistinguishable from a sun/brightness glyph.
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
-      <Circle cx="12" cy="12" r="3.2" stroke={color} strokeWidth={1.8} />
+      <Circle cx="12" cy="12" r="3" stroke={color} strokeWidth={1.8} />
       <Path
-        d="M12 3.5V5.5M12 18.5V20.5M20.5 12H18.5M5.5 12H3.5M17.7 6.3L16.3 7.7M7.7 16.3L6.3 17.7M17.7 17.7L16.3 16.3M7.7 7.7L6.3 6.3"
+        d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"
         stroke={color}
-        strokeWidth={1.8}
+        strokeWidth={1.5}
         strokeLinecap="round"
+        strokeLinejoin="round"
       />
     </Svg>
   );
@@ -369,6 +372,52 @@ export function CustomerNoteIcon({ size = DEFAULT_SIZE, color = DEFAULT_COLOR }:
       />
       <Path d="M7.5 9.5H16.5" stroke={color} strokeWidth={1.8} strokeLinecap="round" />
       <Path d="M7.5 12.5H13" stroke={color} strokeWidth={1.8} strokeLinecap="round" />
+    </Svg>
+  );
+}
+
+// ─── Global player controls ─────────────────────────────────────────────────
+
+export function PlayIcon({ size = DEFAULT_SIZE, color = DEFAULT_COLOR }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Path d="M8 5.5L18.5 12L8 18.5V5.5Z" fill={color} />
+    </Svg>
+  );
+}
+
+export function PauseIcon({ size = DEFAULT_SIZE, color = DEFAULT_COLOR }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Rect x="7" y="5" width="3.5" height="14" rx="1" fill={color} />
+      <Rect x="13.5" y="5" width="3.5" height="14" rx="1" fill={color} />
+    </Svg>
+  );
+}
+
+export function SkipBackIcon({ size = DEFAULT_SIZE, color = DEFAULT_COLOR }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Path d="M18 6L9.5 12L18 18V6Z" fill={color} />
+      <Path d="M6.5 5.5V18.5" stroke={color} strokeWidth={2} strokeLinecap="round" />
+    </Svg>
+  );
+}
+
+export function SkipForwardIcon({ size = DEFAULT_SIZE, color = DEFAULT_COLOR }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Path d="M6 6L14.5 12L6 18V6Z" fill={color} />
+      <Path d="M17.5 5.5V18.5" stroke={color} strokeWidth={2} strokeLinecap="round" />
+    </Svg>
+  );
+}
+
+export function XIcon({ size = DEFAULT_SIZE, color = DEFAULT_COLOR }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Path d="M6 6L18 18" stroke={color} strokeWidth={2} strokeLinecap="round" />
+      <Path d="M18 6L6 18" stroke={color} strokeWidth={2} strokeLinecap="round" />
     </Svg>
   );
 }

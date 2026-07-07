@@ -5,6 +5,8 @@ import { Alert, FlatList, Pressable, StyleSheet, Text, TextInput, View } from 'r
 
 import { CategoryRail } from '@/components/pos/category-rail';
 import { CloseShiftModal } from '@/components/pos/close-shift-modal';
+import { DashboardHome } from '@/components/pos/dashboard-home';
+import { TodayStrip } from '@/components/pos/today-strip';
 import { SearchIcon } from '@/components/pos/icons';
 import { ItemOptionsModal } from '@/components/pos/item-options-modal';
 import { MenuCard } from '@/components/pos/menu-card';
@@ -85,6 +87,10 @@ export default function PosScreen() {
   const [openingCash, setOpeningCash] = useState('');
   const [showSettings, setShowSettings] = useState(false);
   const [showCloseShift, setShowCloseShift] = useState(false);
+  // Bumped after payment / send-to-kitchen so the TodayStrip refetches immediately.
+  const [statsVersion, setStatsVersion] = useState(0);
+  // App opens on the Dashboard; "New Sale" (or the brand mark, to come back) toggles this.
+  const [showDashboard, setShowDashboard] = useState(true);
   const [showPayment, setShowPayment] = useState(false);
   const [showTables, setShowTables] = useState(false);
   const [openBillsList, setOpenBillsList] = useState<BillSummary[]>([]);
@@ -312,6 +318,7 @@ export default function PosScreen() {
     try {
       const bid = await ensureBill();
       await submitPendingItems(bid);
+      setStatsVersion((n) => n + 1);
       Alert.alert(t('alerts.sentToKitchenTitle'), t('alerts.sentToKitchenMessage'));
     } catch (e) {
       Alert.alert(t('alerts.errorTitle'), e instanceof Error ? e.message : String(e));
@@ -336,6 +343,7 @@ export default function PosScreen() {
       setOrderLines([]);
       setBillId(null);
       setSentLines({});
+      setStatsVersion((n) => n + 1);
       clearCustomerSessionNote(bid); // walk-in session note is scoped to this visit only
     } catch (e) {
       Alert.alert(t('alerts.errorTitle'), e instanceof Error ? e.message : String(e));
@@ -382,9 +390,27 @@ export default function PosScreen() {
         active={activeCategory}
         onSelect={setActiveCategory}
         onSettingsPress={() => setShowSettings(true)}
+        onHomePress={() => setShowDashboard(true)}
+        minimal={showDashboard}
       />
 
+      {showDashboard ? (
+        <View style={styles.dashboardArea}>
+          <DashboardHome
+            onStartSelling={() => setShowDashboard(false)}
+            hasOpenShift={shift !== null}
+            onCloseShift={() => setShowCloseShift(true)}
+          />
+        </View>
+      ) : (
+      <>
       <View style={styles.center}>
+        {shift ? (
+          <TodayStrip
+            refreshKey={statsVersion}
+            onCloseShift={() => setShowCloseShift(true)}
+          />
+        ) : null}
         <View style={styles.centerHeader}>
           <View style={styles.titleRow}>
             <Text style={styles.title}>{headerTitle}</Text>
@@ -450,6 +476,8 @@ export default function PosScreen() {
         onOpenTables={handleOpenTables}
         busy={busy}
       />
+      </>
+      )}
 
       {!loading && !error && !shift ? (
         <View style={styles.shiftOverlay}>
@@ -534,6 +562,9 @@ const styles = StyleSheet.create({
     backgroundColor: PosColors.background,
   },
   center: {
+    flex: 1,
+  },
+  dashboardArea: {
     flex: 1,
   },
   centerHeader: {
