@@ -627,6 +627,11 @@
     "occupiedTables": "โต๊ะไม่ว่าง",
     "pendingOrders": "ออเดอร์รอ",
     "freeTables": "โต๊ะว่าง",
-    "closeShift": "ปิดกะ"
+    "closeShift": "ปิดกะ",
+    "cashDrawer": "ลิ้นชักเงินสด",
+    "cashDrawerTitle": "ยังไม่ได้เชื่อมลิ้นชักเงินสด",
+    "cashDrawerMessage": "แท็บเล็ตนี้ยังไม่ได้จับคู่กับลิ้นชักเงินสด จึงยังไม่มีอะไรให้เปิด",
+    "liveActivity": "กิจกรรมล่าสุด",
+    "noActivity": "ยังไม่มีออเดอร์ที่กำลังดำเนินการตอนนี้"
   }
 }
