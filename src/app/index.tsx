@@ -290,7 +290,7 @@ export default function PosScreen() {
 
   const ensureBill = async (): Promise<string> => {
     if (billId) return billId;
-    const { bill } = await openBill(tableNo, attachedMember?.id ?? null);
+    const { bill } = await openBill(tableNo, { memberId: attachedMember?.id ?? null });
     setBillId(bill.bill_id);
     return bill.bill_id;
   };
