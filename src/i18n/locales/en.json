@@ -106,6 +106,7 @@
       "barMonitor": "Bar Monitor",
       "customerDisplay": "Customer Display",
       "qrMenu": "QR Menu",
+      "kiosk": "Self-Order Kiosk",
       "tableManage": "Tables & Zones",
       "memberManage": "Members",
       "bookings": "Bookings",
@@ -673,5 +674,17 @@
     "cashDrawerMessage": "This tablet isn't paired with a cash drawer yet — nothing to open.",
     "liveActivity": "Live Activity",
     "noActivity": "No active orders right now."
+  },
+  "kiosk": {
+    "title": "Order Here",
+    "yourOrder": "Your Order",
+    "namePlaceholder": "Your name",
+    "emptyCart": "Tap a dish to add it to your order.",
+    "placeOrderButton": "PLACE ORDER",
+    "placing": "Placing order...",
+    "orderFailedTitle": "Couldn't place your order",
+    "orderPlaced": "Order placed!",
+    "payAtCounter": "Please pay at the counter. Thank you!",
+    "exit": "Exit kiosk mode"
   }
 }

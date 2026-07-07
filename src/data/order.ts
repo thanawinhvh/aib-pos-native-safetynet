@@ -63,11 +63,14 @@ export type OpenBillResponse = {
   };
 };
 
-export function openBill(tableNo: string, memberId?: string | null): Promise<OpenBillResponse> {
+export function openBill(
+  tableNo: string,
+  opts?: { memberId?: string | null; customerName?: string }
+): Promise<OpenBillResponse> {
   return apiPost<OpenBillResponse>('/api/bills', {
     table_no: tableNo,
-    customer_name: '',
-    member_id: memberId ?? null,
+    customer_name: opts?.customerName ?? '',
+    member_id: opts?.memberId ?? null,
   });
 }
 
