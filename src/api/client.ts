@@ -4,7 +4,11 @@ import { Platform } from 'react-native';
 // ponytail: dev-tenant credentials for local aib_v2 wiring. Real auth/tenant
 // switching is a separate task — this gets the menu screen talking to a real
 // backend instead of mock data.
-const DEV_API_KEY = 'aib_dev_aroix1000_replace_me';
+//
+// EXPO_PUBLIC_API_KEY / EXPO_PUBLIC_API_BASE_URL override both, e.g. to point
+// a real device at production temporarily — set them in a git-ignored
+// .env.local (never commit a real key), never hardcode one here.
+const DEV_API_KEY = process.env.EXPO_PUBLIC_API_KEY ?? 'aib_dev_aroix1000_replace_me';
 
 // The backend runs on the same machine as Metro, so derive its address from
 // wherever this bundle was served. That one rule covers every dev target:
@@ -12,10 +16,12 @@ const DEV_API_KEY = 'aib_dev_aroix1000_replace_me';
 // which emulators can also reach), and real phones/tablets running Expo Go on
 // the same Wi-Fi. Falls back to the emulator loopback if hostUri is missing.
 const metroHost = Constants.expoConfig?.hostUri?.split(':')[0];
-const BASE_URL = Platform.select({
-  web: 'http://localhost:8765',
-  default: metroHost ? `http://${metroHost}:8765` : 'http://10.0.2.2:8765',
-});
+const BASE_URL =
+  process.env.EXPO_PUBLIC_API_BASE_URL ??
+  Platform.select({
+    web: 'http://localhost:8765',
+    default: metroHost ? `http://${metroHost}:8765` : 'http://10.0.2.2:8765',
+  });
 
 async function handleResponse<T>(res: Response): Promise<T> {
   if (!res.ok) {
