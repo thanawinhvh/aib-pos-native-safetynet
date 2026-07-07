@@ -59,13 +59,12 @@ Expo/React Native has no built-in wake-word detection. This needs either a dedic
 1. **Lower latency**: the 10s cloud poll feels slow, want near-instant ticket delivery when the two devices are on the same Wi-Fi.
 2. **Resilience**: want kitchen tickets to keep flowing even if the internet/cloud backend is down, as long as both devices share a local network.
 
-### If it's (1) lower latency — likely doesn't need "local network" at all
-**Verified: `aib_v2` already has a real-time WebSocket channel that solves this.** `aib_v2/core/aib_core/routes/admin_ws.py` exposes `WS /api/admin/events`, which broadcasts (via Redis pub/sub, channel `aib:admin:<tenant_id>`) JSON events including:
-```json
-{ "type": "order_new", "table_no": "A3", "bill_id": "...", "item_count": 2 }
-{ "type": "staff_call", "table_no": "A3", "bill_id": "...", "total_baht": 120 }
-```
-This already pushes new-order notifications in real time over the existing cloud connection — no local network, no new architecture needed. The likely correct fix is: subscribe `kitchen.tsx`/`bar-monitor.tsx` to this WebSocket (falling back to the existing 10s poll as a safety net, not replacing it outright) instead of building any local-network system. This alone probably satisfies "feels slow" without touching networking architecture at all.
+### If it's (1) lower latency — partially solved, but there's a real gap (correction below)
+`aib_v2/core/aib_core/routes/admin_ws.py` exposes `WS /api/admin/events`, a real Redis-pub/sub-backed channel (`aib:admin:<tenant_id>`). **But re-verify before assuming it covers new orders — it doesn't, for the path that matters:**
+- `order_status_update` (kitchen marks pending→cooking→ready→served) — genuinely fires via `publish_admin_event`, confirmed in `orders.py`. Real-time today.
+- `order_new` — the type exists and is documented in `admin_ws.py`'s own module docstring, but grep the actual emit call sites: it's only fired from `ai_pos.py` (AI-voice-ordering path, a separate not-yet-built feature) — **never from `orders.py`'s `POST /api/orders` handler**, which is the endpoint `aib-pos-native`'s `data/order.ts`'s `addOrderItem` calls for every normal staff-added order line. That handler only does `registry.emit` (plugin webhooks — not a UI channel) and `display_ws` (customer display only).
+- Net effect: subscribing `kitchen.tsx` to this WS today would make status transitions instant, but a **brand-new order line added by staff would still only appear on the next 10s poll** — the exact complaint ("feels slow") likely isn't fixed by subscribing alone.
+- The real fix needs a small `aib_v2` backend addition — one more `publish_admin_event(tenant_id, {"type": "order_new", ...})` call inside `orders.py`'s `add_order` handler, alongside its existing `registry.emit`/`display_ws` calls. That is a change to `aib_v2`, which conflicts with this file's own "NEVER modify aib_v2" standing rule — needs an explicit one-time exception from the user before touching it, or the native side should subscribe to the WS for status updates only (real, partial win) while new-order latency stays poll-bound until the backend gap is fixed.
 
 (Separately, `aib_v2/core/aib_core/routes/display_ws.py` — `WS /api/display/events` — shows `customer-display.tsx`'s current 3s poll could likely be upgraded the same way, though that wasn't asked for here.)
 
