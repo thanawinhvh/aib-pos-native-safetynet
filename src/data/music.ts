@@ -179,6 +179,10 @@ export type MusicCredits = {
   total: number;
   unlimited: boolean;
   alloc: number;
+  // The account's real MuseGen GG balance — a different number from
+  // monthly/bonus/total above (this AIB tenant's own subscription-plan
+  // generation quota, not GG coins).
+  gg_balance: number;
 };
 
 export function getMusicCredits(): Promise<MusicCredits> {

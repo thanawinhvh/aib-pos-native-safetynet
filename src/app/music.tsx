@@ -480,6 +480,11 @@ export default function MusicScreen() {
                 {t('music.creditsBreakdown', { monthly: credits.monthly, bonus: credits.bonus })}
               </Text>
             )}
+            {credits && (
+              <Text style={styles.creditsBadgeSubtext}>
+                {t('music.ggBalance', { balance: credits.gg_balance.toLocaleString() })}
+              </Text>
+            )}
           </Pressable>
         )}
         <Pressable accessibilityRole="button" onPress={handleLogout} style={styles.logoutButton}>
