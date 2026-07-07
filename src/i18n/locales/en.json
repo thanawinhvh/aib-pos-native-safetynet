@@ -216,7 +216,12 @@
     },
     "routeNote": "Changing a category's station controls which printer or kitchen display its items are sent to when ordered.",
     "renameFailed": "Couldn't rename the category.",
-    "routeFailed": "Couldn't update the category's station."
+    "routeFailed": "Couldn't update the category's station.",
+    "delete": "Delete",
+    "cancel": "Cancel",
+    "deleteConfirmTitle": "Delete category?",
+    "deleteConfirmBody": "\"{{name}}\" will be removed. This can't be undone.",
+    "deleteFailed": "Couldn't delete the category"
   },
   "optionTemplates": {
     "title": "Option Templates",
