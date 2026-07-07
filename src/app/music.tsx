@@ -979,5 +979,8 @@ const styles = StyleSheet.create({
     alignItems: 'center', justifyContent: 'center',
   },
   createPlaylistButtonText: { color: PosColors.text, fontSize: 13, fontWeight: '700' },
-  playlistChipsRow: { flexGrow: 0 },
+  // Explicit height, not just flexGrow:0 — on web this horizontal ScrollView
+  // was collapsing/failing to reserve its own space in the flex column,
+  // letting the song list below render on top of it instead of after it.
+  playlistChipsRow: { flexGrow: 0, height: 44 },
 });
