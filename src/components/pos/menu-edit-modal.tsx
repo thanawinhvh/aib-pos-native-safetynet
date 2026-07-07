@@ -71,7 +71,7 @@ export function MenuEditModal({
     }
     if (!item) return;
     setName(item.name);
-    setNameTh(item.name_th);
+    setNameTh(item.name_th ?? '');
     setPrice(String(item.price));
     setCategory(item.category);
     setExtraCategories(item.extra_categories ?? []);
