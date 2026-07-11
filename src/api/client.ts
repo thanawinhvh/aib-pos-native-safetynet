@@ -48,9 +48,44 @@ export async function apiPost<T>(path: string, body: unknown): Promise<T> {
   return handleResponse<T>(res);
 }
 
+// For multipart/form-data uploads (e.g. voice transcription) — no
+// Content-Type header here, fetch sets the multipart boundary itself.
+export async function apiPostMultipart<T>(path: string, formData: FormData): Promise<T> {
+  const res = await fetch(`${BASE_URL}${path}`, {
+    method: 'POST',
+    headers: { 'X-API-Key': DEV_API_KEY },
+    body: formData,
+  });
+  return handleResponse<T>(res);
+}
+
+// For endpoints returning raw bytes (e.g. TTS audio/mpeg) rather than JSON —
+// handleResponse's res.json() would fail on these.
+export async function apiPostBinary(path: string, body: unknown): Promise<ArrayBuffer> {
+  const res = await fetch(`${BASE_URL}${path}`, {
+    method: 'POST',
+    headers: { 'X-API-Key': DEV_API_KEY, 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+  if (!res.ok) {
+    const detail = await res.json().catch(() => null);
+    throw new Error(typeof detail?.detail === 'string' ? detail.detail : `HTTP ${res.status}`);
+  }
+  return res.arrayBuffer();
+}
+
 export async function apiPatch<T>(path: string, body: unknown): Promise<T> {
   const res = await fetch(`${BASE_URL}${path}`, {
     method: 'PATCH',
+    headers: { 'X-API-Key': DEV_API_KEY, 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+  return handleResponse<T>(res);
+}
+
+export async function apiPut<T>(path: string, body: unknown): Promise<T> {
+  const res = await fetch(`${BASE_URL}${path}`, {
+    method: 'PUT',
     headers: { 'X-API-Key': DEV_API_KEY, 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
   });
@@ -130,8 +165,11 @@ export async function apiPostRoot<T>(path: string, body: unknown): Promise<T> {
 // GET /api/menu returns image_url as a path relative to the API host, not
 // the Expo dev server — resolve it to an absolute URL before rendering.
 // Some tenants may already store a full CDN URL, so leave those untouched.
+// A freshly-picked photo is briefly a raw `data:` URI (before save/refetch
+// replaces it with a real path) — that must pass through untouched too, or
+// prepending BASE_URL would corrupt it into `https://host/data:image/...`.
 export function resolveApiUrl(path: string): string {
-  return /^https?:\/\//.test(path) ? path : `${BASE_URL}${path}`;
+  return /^(https?:|data:)/.test(path) ? path : `${BASE_URL}${path}`;
 }
 
 // React Native's WebSocket (and react-native-web's, which is just the

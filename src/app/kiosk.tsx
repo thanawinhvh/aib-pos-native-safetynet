@@ -1,16 +1,19 @@
 import { router } from 'expo-router';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Alert, FlatList, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Path, Svg } from 'react-native-svg';
 
-import { CheckIcon, MinusIcon, PlusIcon } from '@/components/pos/icons';
+import { AdSlideshow } from '@/components/pos/ad-slideshow';
+import { AiWaitressModal } from '@/components/pos/ai-waitress-modal';
+import { CheckIcon, MinusIcon, PlusIcon, SparkleIcon } from '@/components/pos/icons';
 import { ItemOptionsModal } from '@/components/pos/item-options-modal';
 import { MenuCard } from '@/components/pos/menu-card';
 import { PosColors } from '@/constants/theme';
 import { fetchCategories, fetchMenu, MenuCategory, MenuItem } from '@/data/menu';
 import { normalizeMenuOptions } from '@/data/menu-options';
 import { addOrderItem, computeTotals, lineTotal, openBill, OrderLine } from '@/data/order';
+import { getSettingsSection } from '@/data/restaurant-settings';
 import { useMoney, useTaxInclusive, useTaxRatePercent } from '@/data/settings';
 import { SupportedLanguage } from '@/i18n';
 
@@ -20,8 +23,9 @@ const ALL_CATEGORY_ID = 'all';
 // (no FK to restaurant_tables), so this is safe.
 const KIOSK_TABLE_LABEL = 'Kiosk';
 const RESET_DELAY_MS = 12_000;
+const AD_IDLE_TIMEOUT_MS = 60_000;
 
-function ExitIcon({ size = 22, color = PosColors.text }: { size?: number; color?: string }) {
+function ExitIcon({ size = 26, color = PosColors.text }: { size?: number; color?: string }) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
       <Path
@@ -66,6 +70,47 @@ export default function KioskScreen() {
   const [customerName, setCustomerName] = useState('');
   const [placing, setPlacing] = useState(false);
   const [placedOrder, setPlacedOrder] = useState<PlacedOrder | null>(null);
+  const [adImages, setAdImages] = useState<string[]>([]);
+  const [showAd, setShowAd] = useState(false);
+  const [aiWaitressOpen, setAiWaitressOpen] = useState(false);
+  const idleTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    getSettingsSection<{ ad_images?: string[] }>('display')
+      .then((data) => setAdImages(data?.ad_images ?? []))
+      .catch(() => {});
+  }, []);
+
+  // RN's Modal renders in its own native layer, so touches inside the AI
+  // Waitress modal never reach this screen's onTouchStart — without this
+  // ref the idle ad could still pop up over an in-progress AI conversation.
+  const aiWaitressOpenRef = useRef(false);
+  useEffect(() => {
+    aiWaitressOpenRef.current = aiWaitressOpen;
+  }, [aiWaitressOpen]);
+
+  // Any touch anywhere on the screen counts as activity and pushes the ad
+  // takeover another minute out — a customer mid-browse must never have it
+  // pop up under them.
+  const resetIdleTimer = useCallback(() => {
+    if (idleTimerRef.current) clearTimeout(idleTimerRef.current);
+    idleTimerRef.current = setTimeout(() => {
+      if (!aiWaitressOpenRef.current) setShowAd(true);
+    }, AD_IDLE_TIMEOUT_MS);
+  }, []);
+
+  useEffect(() => {
+    if (adImages.length === 0) return;
+    resetIdleTimer();
+    return () => {
+      if (idleTimerRef.current) clearTimeout(idleTimerRef.current);
+    };
+  }, [adImages, resetIdleTimer]);
+
+  const dismissAd = () => {
+    setShowAd(false);
+    resetIdleTimer();
+  };
 
   useEffect(() => {
     let cancelled = false;
@@ -111,9 +156,14 @@ export default function KioskScreen() {
   );
 
   const filteredItems = useMemo(() => {
-    if (activeCategory === ALL_CATEGORY_ID) return menu;
+    // A disabled item (menu-manage.tsx's availability toggle) must not be
+    // orderable — doubly true here since this screen is customer-facing.
+    const orderableMenu = menu.filter((item) => item.available);
+    if (activeCategory === ALL_CATEGORY_ID) return orderableMenu;
     const activeCategoryName = categories.find((category) => category.id === activeCategory)?.name;
-    return menu.filter((item) => item.category === activeCategoryName);
+    return orderableMenu.filter(
+      (item) => item.category === activeCategoryName || item.extra_categories?.includes(activeCategoryName ?? '')
+    );
   }, [menu, categories, activeCategory]);
 
   const addLineToCart = (item: MenuItem, modifierNames: string[], unitPriceBaht: number) => {
@@ -183,9 +233,11 @@ export default function KioskScreen() {
     }
   };
 
+  // This screen is public/unattended by design — a customer standing at it
+  // must not be able to walk straight into the staff POS by tapping exit.
+  // Route through the staff login gate instead of back()/replace('/').
   const exit = () => {
-    if (router.canGoBack()) router.back();
-    else router.replace('/');
+    router.replace({ pathname: '/staff-login', params: { next: '/' } });
   };
 
   if (placedOrder) {
@@ -193,7 +245,7 @@ export default function KioskScreen() {
       <View style={styles.screen}>
         <View style={styles.confirmFill}>
           <View style={styles.confirmBadge}>
-            <CheckIcon size={40} color={PosColors.background} />
+            <CheckIcon size={44} color={PosColors.background} />
           </View>
           <Text style={styles.confirmTitle}>{t('kiosk.orderPlaced')}</Text>
           <Text style={styles.confirmName}>{placedOrder.name}</Text>
@@ -206,14 +258,15 @@ export default function KioskScreen() {
           onPress={exit}
           hitSlop={12}
           style={styles.exitButton}>
-          <ExitIcon size={16} color={PosColors.textMuted} />
+          <ExitIcon size={20} color={PosColors.textMuted} />
         </Pressable>
       </View>
     );
   }
 
   return (
-    <View style={styles.screen}>
+    <View style={styles.screen} onTouchStart={resetIdleTimer} onPointerDown={resetIdleTimer}>
+      {showAd && <AdSlideshow images={adImages} onDismiss={dismissAd} />}
       <View style={styles.body}>
         <View style={styles.menuPane}>
           <Text style={styles.title}>{t('kiosk.title')}</Text>
@@ -231,7 +284,9 @@ export default function KioskScreen() {
                   accessibilityRole="button"
                   onPress={() => setActiveCategory(category.id)}
                   style={[styles.categoryPill, active && styles.categoryPillActive]}>
-                  <Text style={[styles.categoryPillText, active && styles.categoryPillTextActive]}>
+                  <Text
+                    style={[styles.categoryPillText, active && styles.categoryPillTextActive]}
+                    numberOfLines={1}>
                     {category.name}
                   </Text>
                 </Pressable>
@@ -295,7 +350,7 @@ export default function KioskScreen() {
                       accessibilityLabel={t('accessibility.decreaseQuantity', { name: line.name })}
                       onPress={() => handleDecrement(line.id)}
                       style={[styles.stepperButton, styles.stepperButtonMinus]}>
-                      <MinusIcon size={14} color={PosColors.text} />
+                      <MinusIcon size={18} color={PosColors.text} />
                     </Pressable>
                     <Text style={styles.qty}>{line.qty}</Text>
                     <Pressable
@@ -303,7 +358,7 @@ export default function KioskScreen() {
                       accessibilityLabel={t('accessibility.increaseQuantity', { name: line.name })}
                       onPress={() => handleIncrement(line.id)}
                       style={[styles.stepperButton, styles.stepperButtonPlus]}>
-                      <PlusIcon size={14} color={PosColors.text} />
+                      <PlusIcon size={18} color={PosColors.text} />
                     </Pressable>
                   </View>
                 </View>
@@ -334,7 +389,16 @@ export default function KioskScreen() {
         onPress={exit}
         hitSlop={12}
         style={styles.exitButton}>
-        <ExitIcon size={16} color={PosColors.textMuted} />
+        <ExitIcon size={20} color={PosColors.textMuted} />
+      </Pressable>
+
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={t('kiosk.aiWaitress')}
+        onPress={() => setAiWaitressOpen(true)}
+        style={styles.aiWaitressButton}>
+        <SparkleIcon size={22} color={PosColors.text} />
+        <Text style={styles.aiWaitressButtonText}>{t('kiosk.aiWaitress')}</Text>
       </Pressable>
 
       <ItemOptionsModal
@@ -343,6 +407,14 @@ export default function KioskScreen() {
         onClose={() => setOptionsItem(null)}
         onConfirm={handleConfirmOptions}
       />
+
+      {aiWaitressOpen && (
+        <AiWaitressModal
+          visible={aiWaitressOpen}
+          onClose={() => setAiWaitressOpen(false)}
+          tableNo={KIOSK_TABLE_LABEL}
+        />
+      )}
     </View>
   );
 }
@@ -364,13 +436,13 @@ const styles = StyleSheet.create({
   },
   title: {
     color: PosColors.text,
-    fontSize: 30,
+    fontSize: 38,
     fontWeight: '800',
     marginBottom: 16,
   },
   categoryRow: {
     flexGrow: 0,
-    height: 52,
+    height: 76,
     marginBottom: 12,
   },
   categoryRowContent: {
@@ -378,8 +450,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   categoryPill: {
-    height: 44,
+    height: 64,
+    flexShrink: 0,
+    overflow: 'hidden',
     paddingHorizontal: 20,
+    paddingVertical: 8,
     borderRadius: 999,
     backgroundColor: PosColors.surfaceElevated,
     borderWidth: 1,
@@ -393,7 +468,8 @@ const styles = StyleSheet.create({
   },
   categoryPillText: {
     color: PosColors.textSecondary,
-    fontSize: 15,
+    fontSize: 21,
+    lineHeight: 30,
     fontWeight: '700',
   },
   categoryPillTextActive: {
@@ -414,7 +490,7 @@ const styles = StyleSheet.create({
   },
   messageText: {
     color: PosColors.textSecondary,
-    fontSize: 15,
+    fontSize: 21,
   },
   retryButton: {
     backgroundColor: PosColors.purple,
@@ -424,7 +500,7 @@ const styles = StyleSheet.create({
   },
   retryButtonText: {
     color: PosColors.text,
-    fontSize: 14,
+    fontSize: 20,
     fontWeight: '700',
   },
   cartPane: {
@@ -437,7 +513,7 @@ const styles = StyleSheet.create({
   },
   cartTitle: {
     color: PosColors.text,
-    fontSize: 20,
+    fontSize: 27,
     fontWeight: '800',
   },
   nameInput: {
@@ -448,7 +524,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: PosColors.border,
     color: PosColors.text,
-    fontSize: 16,
+    fontSize: 22,
   },
   cartList: {
     flex: 1,
@@ -459,7 +535,7 @@ const styles = StyleSheet.create({
   },
   emptyCart: {
     color: PosColors.textMuted,
-    fontSize: 15,
+    fontSize: 21,
     textAlign: 'center',
     paddingVertical: 24,
   },
@@ -478,16 +554,16 @@ const styles = StyleSheet.create({
   },
   cartRowName: {
     color: PosColors.text,
-    fontSize: 16,
+    fontSize: 22,
     fontWeight: '700',
   },
   cartRowModifiers: {
     color: PosColors.textSecondary,
-    fontSize: 13,
+    fontSize: 19,
   },
   cartRowPrice: {
     color: PosColors.green,
-    fontSize: 14,
+    fontSize: 20,
     fontWeight: '700',
     marginTop: 2,
   },
@@ -511,7 +587,7 @@ const styles = StyleSheet.create({
   },
   qty: {
     color: PosColors.text,
-    fontSize: 16,
+    fontSize: 22,
     fontWeight: '700',
     minWidth: 22,
     textAlign: 'center',
@@ -526,12 +602,12 @@ const styles = StyleSheet.create({
   },
   totalLabel: {
     color: PosColors.textSecondary,
-    fontSize: 18,
+    fontSize: 24,
     fontWeight: '700',
   },
   totalValue: {
     color: PosColors.text,
-    fontSize: 26,
+    fontSize: 34,
     fontWeight: '800',
   },
   placeOrderButton: {
@@ -546,7 +622,7 @@ const styles = StyleSheet.create({
   },
   placeOrderButtonText: {
     color: PosColors.background,
-    fontSize: 17,
+    fontSize: 23,
     fontWeight: '800',
     letterSpacing: 0.5,
   },
@@ -568,23 +644,23 @@ const styles = StyleSheet.create({
   },
   confirmTitle: {
     color: PosColors.text,
-    fontSize: 40,
+    fontSize: 48,
     fontWeight: '800',
     textAlign: 'center',
   },
   confirmName: {
     color: PosColors.textSecondary,
-    fontSize: 22,
+    fontSize: 29,
     fontWeight: '700',
   },
   confirmTotal: {
     color: PosColors.green,
-    fontSize: 48,
+    fontSize: 56,
     fontWeight: '800',
   },
   confirmNote: {
     color: PosColors.textMuted,
-    fontSize: 18,
+    fontSize: 24,
     textAlign: 'center',
     marginTop: 8,
   },
@@ -601,5 +677,27 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: PosColors.border,
     opacity: 0.6,
+  },
+  aiWaitressButton: {
+    position: 'absolute',
+    bottom: 24,
+    left: 24,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    height: 56,
+    paddingHorizontal: 22,
+    borderRadius: 28,
+    backgroundColor: PosColors.purple,
+    shadowColor: PosColors.purple,
+    shadowOpacity: 0.5,
+    shadowRadius: 14,
+    shadowOffset: { width: 0, height: 4 },
+    elevation: 6,
+  },
+  aiWaitressButtonText: {
+    color: PosColors.text,
+    fontSize: 19,
+    fontWeight: '800',
   },
 });
