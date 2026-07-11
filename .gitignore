@@ -43,3 +43,6 @@ example
 /android
 .claude/settings.local.json
 .claude/code-bank/
+
+# Playwright MCP scratch output (screenshots/traces from live-preview testing)
+.playwright-mcp/
