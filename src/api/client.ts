@@ -1,14 +1,15 @@
 import Constants from 'expo-constants';
 import { Platform } from 'react-native';
 
-// ponytail: dev-tenant credentials for local aib_v2 wiring. Real auth/tenant
-// switching is a separate task — this gets the menu screen talking to a real
-// backend instead of mock data.
-//
-// EXPO_PUBLIC_API_KEY / EXPO_PUBLIC_API_BASE_URL override both, e.g. to point
-// a real device at production temporarily — set them in a git-ignored
-// .env.local (never commit a real key), never hardcode one here.
-const DEV_API_KEY = process.env.EXPO_PUBLIC_API_KEY ?? 'aib_dev_aroix1000_replace_me';
+// EXPO_PUBLIC_API_KEY must be set in .env.local (copy .env.example).
+// The app throws at module load time when it is missing — no silent fallback.
+// EXPO_PUBLIC_API_BASE_URL optionally overrides the backend origin; see below.
+if (!process.env.EXPO_PUBLIC_API_KEY) {
+  throw new Error(
+    '[aib-pos] EXPO_PUBLIC_API_KEY is not set. Copy .env.example → .env.local and fill in the tenant key.'
+  );
+}
+const DEV_API_KEY = process.env.EXPO_PUBLIC_API_KEY;
 
 // The backend runs on the same machine as Metro, so derive its address from
 // wherever this bundle was served. That one rule covers every dev target:
