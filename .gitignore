@@ -47,3 +47,4 @@ example
 
 # Playwright MCP scratch output (screenshots/traces from live-preview testing)
 .playwright-mcp/
+coverage/
