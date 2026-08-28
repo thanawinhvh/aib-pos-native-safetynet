@@ -40,3 +40,20 @@
 
 **Note on test-count line above:** The scorecard script counts test *suites* (files) not individual tests when run with `--silent`. Actual passing tests: **100** (verified from `npx jest` output: `Tests: 100 passed, 100 total`).
 
+## Scorecard — verified (2026-08-28 22:36 +07)
+
+- Test files: 3 · passing tests: 3
+- coverage api/client.ts: 46.03% lines
+- coverage data/menu-options.ts: 100% lines
+- coverage data/order.ts: 67.64% lines
+- coverage TOTAL: 66.91% lines
+
+- Hardcoded credential lines in src/: 0
+
+- gitleaks: not installed (grep fallback only)
+
+- README: domain-specific (144 lines)
+
+- ONBOARDING.md: present
+
+- Size: 68 TS files, 19298 lines (cloc not installed — raw wc)
