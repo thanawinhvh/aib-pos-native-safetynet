@@ -85,7 +85,15 @@ const BASE_URL =
     default: metroHost ? `http://${metroHost}:8765` : 'http://10.0.2.2:8765',
   });
 
-const DEV_API_KEY = process.env.EXPO_PUBLIC_API_KEY ?? 'aib_dev_aroix1000_replace_me';
+// Same guard as src/api/client.ts — both modules read this var independently.
+// The throw here is intentional: if client.ts loaded first it already threw;
+// if music.ts loads in isolation the same rule applies.
+if (!process.env.EXPO_PUBLIC_API_KEY) {
+  throw new Error(
+    '[aib-pos] EXPO_PUBLIC_API_KEY is not set. Copy .env.example → .env.local and fill in the tenant key.'
+  );
+}
+const DEV_API_KEY = process.env.EXPO_PUBLIC_API_KEY;
 
 function museGenAuthHeaders(): Record<string, string> {
   return {
