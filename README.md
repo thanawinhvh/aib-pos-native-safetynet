@@ -142,3 +142,17 @@ npm run reset-project
 ```
 
 **This command destroys the real POS application.** It moves `src/` and `scripts/` into `example/` (or deletes them) and scaffolds a blank Expo starter in their place. It is **not** a safe "clean slate" command — it wipes the actual codebase. Never run it unless you have been explicitly instructed to and understand the consequences.
+
+---
+
+## IBM Bob usage evidence
+
+This repo is the target of the **SafetyNet** pipeline, a Bob 2.0 custom-mode
+orchestration that audited, hardened, and self-verified this codebase — see
+`RISK_MAP.md`, `RISK_REPORT.md`, and `SCORECARD.md` at the repo root, and the
+`safetynet-baseline` through `safetynet-verified` git tags for the full
+phase-by-phase timeline.
+
+See [`bob-sessions/`](bob-sessions/) for IBM Bob task session summary
+screenshots documenting usage throughout development (recon, orchestration,
+and regression drill phases).
